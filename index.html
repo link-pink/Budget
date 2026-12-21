@@ -3143,10 +3143,22 @@
     }
 
     function openAddGoal(kind = 'goal') {
-      document.getElementById('agWeeklyPresets').innerHTML = WEEKLY_ENVELOPE_PRESETS.map(p => `<button type="button" onclick="document.getElementById('agTitle').value=${JSON.stringify(p.title)}" class="px-2.5 py-1.5 rounded-xl bg-bg border border-white/10 text-[11px] font-semibold text-pinkLight tap">${p.title}</button>`).join('');
+      document.getElementById('agWeeklyPresets').innerHTML = WEEKLY_ENVELOPE_PRESETS.map(p => `<button type="button" data-title="${esc(p.title)}" onclick="selectWeeklyPreset(this.dataset.title)" class="px-2.5 py-1.5 rounded-xl bg-bg border border-white/10 text-[11px] font-semibold text-pinkLight tap">${esc(p.title)}</button>`).join('');
       document.getElementById('agTitle').value = ''; document.getElementById('agTarget').value = ''; document.getElementById('agSaved').value = '';
       document.getElementById('agDue').value = shiftIsoDate(getNovosibirskNowParts().isoDate, 30);
       setAddGoalKind(kind); openSheet('addGoalSheet');
+    }
+
+    function selectWeeklyPreset(title) {
+      const input = document.getElementById('agTitle');
+      if (input) input.value = title;
+      document.querySelectorAll('#agWeeklyPresets button').forEach(btn => {
+        const isActive = btn.dataset.title === title;
+        btn.className = isActive
+          ? 'px-2.5 py-1.5 rounded-xl bg-pinkSoft/20 border border-pinkSoft/50 text-[11px] font-bold text-pinkLight tap'
+          : 'px-2.5 py-1.5 rounded-xl bg-bg border border-white/10 text-[11px] font-semibold text-pinkLight tap';
+      });
+      haptic('light');
     }
 
     function saveNewGoal() {
@@ -3156,9 +3168,14 @@
       const dueDate = addGoalKind === 'goal' ? (document.getElementById('agDue').value || '') : '';
       if (!title || isNaN(target) || target <= 0) return;
       const weekSaved = {};
-      if (addGoalKind === 'weekly' && saved > 0) {
-        const { mondayIso } = getCurrentWeekInfo();
-        weekSaved[mondayIso] = +saved.toFixed(2);
+      if (addGoalKind === 'weekly') {
+        if (saved > 0) {
+          const { mondayIso } = getCurrentWeekInfo();
+          weekSaved[mondayIso] = +saved.toFixed(2);
+        }
+        if (!state.categories) state.categories = { expense: [], income: [] };
+        if (!Array.isArray(state.categories.expense)) state.categories.expense = [];
+        if (!state.categories.expense.includes(title)) state.categories.expense.push(title);
       }
       state.goals.push({ id: uid('g'), title, target: +target.toFixed(2), saved: +saved.toFixed(2), dueDate, kind: addGoalKind, weekSaved });
       saveState(); haptic('medium'); closeSheet('addGoalSheet'); renderAll();
