@@ -1139,10 +1139,25 @@
         .reduce((sum, s) => sum + Number(s.payout || 0), 0);
     }
 
+    function getPendingShiftPayoutGroup() {
+      const { todayIso, mondayIso, nextMondayIso } = getCurrentWeekInfo();
+      const allPending = Object.entries(state.shifts || {})
+        .filter(([, s]) => s && s.worked && s.payout > 0 && !s.received)
+        .sort((a, b) => a[0].localeCompare(b[0]));
+      if (!allPending.length) return { entries: [], total: 0, payoutDateIso: nextMondayIso, payoutLabel: '' };
+      const prevWeekEntries = allPending.filter(([d]) => d < mondayIso);
+      const entries = prevWeekEntries.length > 0 ? prevWeekEntries : allPending;
+      const total = +entries.reduce((sum, [, s]) => sum + Number(s.payout || 0), 0).toFixed(2);
+      const payoutDateIso = prevWeekEntries.length > 0 ? mondayIso : nextMondayIso;
+      const payoutLabel = payoutDateIso === todayIso ? `${fmtDateShort(payoutDateIso)} (сегодня)` : fmtDateShort(payoutDateIso);
+      return { entries, total, payoutDateIso, payoutLabel };
+    }
+
     function receiveMondayPayout() {
-      const pending = Object.entries(state.shifts || {}).filter(([, s]) => s && s.worked && s.payout > 0 && !s.received);
+      const group = getPendingShiftPayoutGroup();
+      const pending = group.entries;
       if (!pending.length) return;
-      const total = +pending.reduce((sum, [, s]) => sum + Number(s.payout || 0), 0).toFixed(2);
+      const total = group.total;
       const todayIso = getNovosibirskNowParts().isoDate;
       const txId = uid('tx');
       pending.forEach(([, s]) => { s.received = true; s.payoutTxId = txId; });
@@ -3366,17 +3381,10 @@
       else pendingEl.textContent = 'Смен пока нет';
 
       const mondayTotal = getThisWeekShiftsPayoutTotal();
+      const payoutGroup = getPendingShiftPayoutGroup();
       const mondayBanner = document.getElementById('mondayPayoutBanner');
-      if (mondayTotal > 0) {
-        const { todayIso, mondayIso, nextMondayIso } = getCurrentWeekInfo();
-        const pendingDates = Object.entries(state.shifts || {})
-          .filter(([, s]) => s && s.worked && s.payout > 0 && !s.received)
-          .map(([d]) => d)
-          .sort();
-        const hasPrevWeekShifts = pendingDates.some(d => d < mondayIso);
-        const payoutDateIso = hasPrevWeekShifts ? mondayIso : nextMondayIso;
-        const payoutLabel = payoutDateIso === todayIso ? `${fmtDateShort(payoutDateIso)} (сегодня)` : fmtDateShort(payoutDateIso);
-        document.getElementById('mondayPayoutText').textContent = `${payoutLabel} — ${fmt(mondayTotal)} ₽`;
+      if (payoutGroup.total > 0) {
+        document.getElementById('mondayPayoutText').textContent = `${payoutGroup.payoutLabel} — ${fmt(payoutGroup.total)} ₽`;
         mondayBanner.classList.remove('hidden');
       } else mondayBanner.classList.add('hidden');
 
