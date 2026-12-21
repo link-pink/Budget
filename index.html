@@ -3368,8 +3368,15 @@
       const mondayTotal = getThisWeekShiftsPayoutTotal();
       const mondayBanner = document.getElementById('mondayPayoutBanner');
       if (mondayTotal > 0) {
-        const { nextMondayIso } = getCurrentWeekInfo();
-        document.getElementById('mondayPayoutText').textContent = `${fmtDateShort(nextMondayIso)} — ${fmt(mondayTotal)} ₽`;
+        const { todayIso, mondayIso, nextMondayIso } = getCurrentWeekInfo();
+        const pendingDates = Object.entries(state.shifts || {})
+          .filter(([, s]) => s && s.worked && s.payout > 0 && !s.received)
+          .map(([d]) => d)
+          .sort();
+        const hasPrevWeekShifts = pendingDates.some(d => d < mondayIso);
+        const payoutDateIso = hasPrevWeekShifts ? mondayIso : nextMondayIso;
+        const payoutLabel = payoutDateIso === todayIso ? `${fmtDateShort(payoutDateIso)} (сегодня)` : fmtDateShort(payoutDateIso);
+        document.getElementById('mondayPayoutText').textContent = `${payoutLabel} — ${fmt(mondayTotal)} ₽`;
         mondayBanner.classList.remove('hidden');
       } else mondayBanner.classList.add('hidden');
 
