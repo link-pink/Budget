@@ -257,13 +257,27 @@
     <main id="tab-payments" class="view-section px-4 pt-4 space-y-5">
       <header class="flex items-center justify-between px-1">
         <div>
-          <h1 class="text-base font-extrabold text-white">Платежи</h1>
+          <h1 class="text-base font-extrabold text-white">Покупки</h1>
         </div>
-        <button onclick="openAddPayment('payment')" class="text-xs font-bold text-pinkSoft tap">+ Платёж</button>
+        <div class="flex items-center gap-3">
+          <button id="toggleDonePurchasesBtn" type="button" onclick="toggleHideDone('purchases')" class="hidden text-[11px] font-semibold text-muted hover:text-pinkLight tap">Скрыть готовые</button>
+          <button onclick="openAddPurchase()" class="text-xs font-bold text-pinkSoft tap">+ Покупка</button>
+        </div>
       </header>
 
       <section class="space-y-2.5">
-        <div id="paymentsList" class="space-y-2.5"></div>
+        <div id="purchasesList" class="space-y-2.5"></div>
+      </section>
+
+      <section class="space-y-2.5 pt-1">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-extrabold text-white">События</h2>
+          <div class="flex items-center gap-3">
+            <button id="toggleDoneEventsBtn" type="button" onclick="toggleHideDone('events')" class="hidden text-[11px] font-semibold text-muted hover:text-pinkLight tap">Скрыть готовые</button>
+            <button onclick="openAddEventFromDay()" class="text-xs font-bold text-pinkSoft tap">+ Событие</button>
+          </div>
+        </div>
+        <div id="paymentsEventsList" class="space-y-2.5"></div>
       </section>
 
       <section class="space-y-2.5 pt-1">
@@ -279,13 +293,10 @@
 
       <section class="space-y-2.5 pt-1">
         <div class="flex items-center justify-between px-1">
-          <h2 class="text-base font-extrabold text-white">Покупки</h2>
-          <div class="flex items-center gap-3">
-            <button id="toggleDonePurchasesBtn" type="button" onclick="toggleHideDone('purchases')" class="hidden text-[11px] font-semibold text-muted hover:text-pinkLight tap">Скрыть готовые</button>
-            <button onclick="openAddPurchase()" class="text-xs font-bold text-pinkSoft tap">+ Покупка</button>
-          </div>
+          <h2 class="text-base font-extrabold text-white">Платежи</h2>
+          <button onclick="openAddPayment('payment')" class="text-xs font-bold text-pinkSoft tap">+ Платёж</button>
         </div>
-        <div id="purchasesList" class="space-y-2.5"></div>
+        <div id="paymentsList" class="space-y-2.5"></div>
       </section>
 
       <section class="space-y-2.5 pt-1">
@@ -294,17 +305,6 @@
           <button onclick="openSheet('addSubSheet')" class="text-xs font-bold text-pinkSoft tap">+ Подписка</button>
         </div>
         <div id="subscriptionsList" class="space-y-2"></div>
-      </section>
-
-      <section class="space-y-2.5 pt-1">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-base font-extrabold text-white">События</h2>
-          <div class="flex items-center gap-3">
-            <button id="toggleDoneEventsBtn" type="button" onclick="toggleHideDone('events')" class="hidden text-[11px] font-semibold text-muted hover:text-pinkLight tap">Скрыть готовые</button>
-            <button onclick="openAddEventFromDay()" class="text-xs font-bold text-pinkSoft tap">+ Событие</button>
-          </div>
-        </div>
-        <div id="paymentsEventsList" class="space-y-2.5"></div>
       </section>
     </main>
 
@@ -433,8 +433,11 @@
       </div>
       <input id="agTarget" type="number" inputmode="decimal" placeholder="Сумма / недельный лимит, ₽" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
       <input id="agSaved" type="number" inputmode="decimal" placeholder="Уже отложено, ₽ (необязательно)" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
-      <div id="agDueBox">
-        <label class="block text-[10px] text-muted mb-1 px-1">Срок (дата)</label>
+      <div id="agDueBox" class="space-y-1.5">
+        <label class="flex items-center gap-2 text-xs text-muted px-1">
+          <input id="agNoDue" type="checkbox" onchange="toggleNoDueField('agNoDue', 'agDue')" class="accent-[#f4a7b9] w-4 h-4 rounded" />
+          <span>Без срока (без недельного расчёта)</span>
+        </label>
         <input id="agDue" type="date" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
       </div>
       <button onclick="saveNewGoal()" class="w-full py-3.5 rounded-2xl bg-pinkSoft text-[#141016] font-extrabold text-sm tap">Добавить</button>
@@ -495,7 +498,13 @@
           <input id="epPaid" type="number" inputmode="decimal" placeholder="0" class="w-full rounded-2xl bg-bg border border-emerald-400/35 px-3.5 py-2.5 text-sm font-bold text-emerald-300 outline-none focus:border-emerald-400" />
         </div>
       </div>
-      <input id="epDue" type="date" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
+      <div class="space-y-1.5">
+        <label class="flex items-center gap-2 text-xs text-muted px-1">
+          <input id="epNoDue" type="checkbox" onchange="toggleNoDueField('epNoDue', 'epDue')" class="accent-[#f4a7b9] w-4 h-4 rounded" />
+          <span>Без срока</span>
+        </label>
+        <input id="epDue" type="date" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
+      </div>
       <label class="flex items-center gap-2 text-xs text-muted">
         <input id="epRecurring" type="checkbox" onchange="toggleRecurringFields('ep')" class="accent-[#f4a7b9] w-4 h-4 rounded" />
         <span>Регулярный платёж</span>
@@ -557,7 +566,13 @@
       </div>
       <div id="apSingleBox" class="space-y-3">
         <input id="apTotal" type="number" inputmode="decimal" placeholder="Сумма, ₽" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
-        <input id="apDue" type="date" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
+        <div class="space-y-1.5">
+          <label class="flex items-center gap-2 text-xs text-muted px-1">
+            <input id="apNoDue" type="checkbox" onchange="toggleNoDueField('apNoDue', 'apDue')" class="accent-[#f4a7b9] w-4 h-4 rounded" />
+            <span>Без срока</span>
+          </label>
+          <input id="apDue" type="date" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
+        </div>
       </div>
       <div id="apScheduleBox" class="hidden space-y-2.5">
         <div id="apScheduleRows" class="space-y-2 max-h-48 overflow-y-auto pr-0.5"></div>
@@ -693,8 +708,11 @@
           <input id="aeSaved" type="number" inputmode="decimal" placeholder="0" class="w-full rounded-2xl bg-bg border border-emerald-400/35 px-3.5 py-2.5 text-sm font-bold text-emerald-300 outline-none focus:border-emerald-400" />
         </div>
       </div>
-      <div>
-        <label class="block text-[10px] text-muted mb-1 px-1">Дата</label>
+      <div class="space-y-1.5">
+        <label class="flex items-center gap-2 text-xs text-muted px-1">
+          <input id="aeNoDue" type="checkbox" onchange="toggleNoDueField('aeNoDue', 'aeDate')" class="accent-[#f4a7b9] w-4 h-4 rounded" />
+          <span>Без срока</span>
+        </label>
         <input id="aeDate" type="date" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
       </div>
       <label id="aeRequiredBox" class="hidden flex items-center gap-2 text-xs text-muted">
@@ -807,7 +825,13 @@
         <select id="purCategory" class="w-full rounded-2xl bg-bg border border-white/10 px-3.5 py-3 text-sm text-white outline-none focus:border-pinkSoft"></select>
       </div>
       <input id="purAmount" type="number" inputmode="decimal" placeholder="Сумма, ₽" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
-      <input id="purDate" type="date" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
+      <div class="space-y-1.5">
+        <label class="flex items-center gap-2 text-xs text-muted px-1">
+          <input id="purNoDue" type="checkbox" onchange="toggleNoDueField('purNoDue', 'purDate')" class="accent-[#f4a7b9] w-4 h-4 rounded" />
+          <span>Без срока</span>
+        </label>
+        <input id="purDate" type="date" class="w-full rounded-2xl bg-bg border border-white/10 px-4 py-3 text-sm text-white outline-none focus:border-pinkSoft" />
+      </div>
       <label class="flex items-center gap-2 text-xs text-muted">
         <input id="purRequired" type="checkbox" class="accent-[#f4a7b9] w-4 h-4 rounded" />
         <span>Обязательный</span>
@@ -861,6 +885,15 @@
 
     function haptic(type = 'light') {
       try { tg?.HapticFeedback?.impactOccurred?.(type); } catch {}
+    }
+
+    function toggleNoDueField(checkboxId, inputId) {
+      const cb = document.getElementById(checkboxId);
+      const input = document.getElementById(inputId);
+      if (!cb || !input) return;
+      input.disabled = cb.checked;
+      input.classList.toggle('opacity-40', cb.checked);
+      if (cb.checked) input.value = '';
     }
 
     function openSheet(id) {
@@ -2228,6 +2261,8 @@
       apDraftRows = [{ id: 'draft_' + Date.now(), dueDate: getNovosibirskNowParts().isoDate, amount: '', note: '' }];
       document.getElementById('apName').value = '';
       document.getElementById('apTotal').value = '';
+      const apNoDue = document.getElementById('apNoDue');
+      if (apNoDue) { apNoDue.checked = false; toggleNoDueField('apNoDue', 'apDue'); }
       document.getElementById('apDue').value = getNovosibirskNowParts().isoDate;
       document.getElementById('apRecurring').checked = false;
       document.getElementById('apRequired').checked = false;
@@ -2283,9 +2318,10 @@
         state.payments.push({ id: uid('p'), kind: apKind, name, category, total, myPaid: 0, partnerPaid: 0, dueDate: rows[0].dueDate, required, schedule: rows });
       } else {
         const total = parseFloat(document.getElementById('apTotal').value);
-        const dueDate = document.getElementById('apDue').value;
-        if (isNaN(total) || total <= 0 || !dueDate) { showToast('Укажи сумму больше 0 и дату', true); return; }
-        state.payments.push({ id: uid('p'), kind: apKind, name, category, total: +total.toFixed(2), myPaid: 0, partnerPaid: 0, dueDate, isRecurring, recurrenceFreq: document.getElementById('apRecFreq').value || 'monthly', endDate: document.getElementById('apEndDate').value || '', required });
+        const noDue = Boolean(document.getElementById('apNoDue')?.checked);
+        const dueDate = noDue ? '' : document.getElementById('apDue').value;
+        if (isNaN(total) || total <= 0 || (!noDue && !dueDate)) { showToast('Укажи сумму больше 0 и дату', true); return; }
+        state.payments.push({ id: uid('p'), kind: apKind, name, category, total: +total.toFixed(2), myPaid: 0, partnerPaid: 0, dueDate, isRecurring: noDue ? false : isRecurring, recurrenceFreq: document.getElementById('apRecFreq').value || 'monthly', endDate: document.getElementById('apEndDate').value || '', required });
       }
       saveState(); haptic('medium'); closeSheet('addPaymentSheet'); renderAll();
     }
@@ -2588,7 +2624,7 @@
         const rem = Math.max(0, +(p.total - paidTotal).toFixed(2));
         const isDone = rem <= 0;
         const isOverdue = !isDone && p.dueDate && p.dueDate < todayIso;
-        const wp = (!isDone && !isDebt) ? calcWeeklyPlan(rem, p.dueDate, paidTotal) : null;
+        const wp = (!isDone && !isDebt && p.dueDate) ? calcWeeklyPlan(rem, p.dueDate, paidTotal) : null;
         if (isDone && p.paidInMonthKey && p.paidInMonthKey < curMonthKey && !p.isRecurring) return;
         const pct = Math.min(100, Math.round((paidTotal / Math.max(1, p.total)) * 100));
         target.push({
@@ -2603,7 +2639,7 @@
                     ${(!isDone && p.required) ? '<span class="w-5 h-5 rounded-full bg-pinkSoft/20 text-pinkLight text-[10px] font-bold flex items-center justify-center shrink-0" title="Обязательный">★</span>' : ''}
                   </div>
                   <div class="flex items-center gap-1.5 flex-wrap text-[11px] text-muted mt-0.5">
-                    <span>${fmt(paidTotal)} / ${fmt(p.total)} ₽ · до ${fmtDateShort(p.dueDate)}</span>
+                    <span>${fmt(paidTotal)} / ${fmt(p.total)} ₽${p.dueDate ? ` · до ${fmtDateShort(p.dueDate)}` : ' · без срока'}</span>
                     ${isOverdue ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold whitespace-nowrap">Просрочен</span>' : ''}
                     ${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold whitespace-nowrap">✓ Выполнено</span>' : ''}
                   </div>
@@ -2615,7 +2651,7 @@
                 </div>
               </div>
               <div class="h-1.5 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full ${isDone ? 'bg-emerald-400' : (isOverdue ? 'bg-rose-400' : 'bg-pinkSoft')}" style="width:${pct}%"></div></div>
-              ${!isDebt && !isDone && wp ? (wp.doneForWeek ? `<div class="text-[10px] text-emerald-300 font-semibold">✓ На этой неделе отложено</div>` : (wp.needThisWeek > 0 ? `<div class="text-[10px] text-pinkLight font-semibold">На этой неделе: ${fmt(wp.needThisWeek)} ₽${wp.weeksLeft > 1 ? ` (${wp.weeksLeft} нед.)` : ''}</div>` : '')) : ''}
+              ${!isDebt && !isDone && p.dueDate && wp ? (wp.doneForWeek ? `<div class="text-[10px] text-emerald-300 font-semibold">✓ На этой неделе отложено</div>` : (wp.needThisWeek > 0 ? `<div class="text-[10px] text-pinkLight font-semibold">На этой неделе: ${fmt(wp.needThisWeek)} ₽${wp.weeksLeft > 1 ? ` (${wp.weeksLeft} нед.)` : ''}</div>` : '')) : ''}
             </div>`
         });
       });
@@ -2677,6 +2713,8 @@
       document.getElementById('epName').value = p.name || '';
       document.getElementById('epTotal').value = p.total ?? '';
       document.getElementById('epPaid').value = p.myPaid ?? 0;
+      const epNoDue = document.getElementById('epNoDue');
+      if (epNoDue) { epNoDue.checked = !p.dueDate; toggleNoDueField('epNoDue', 'epDue'); }
       document.getElementById('epDue').value = p.dueDate || '';
       document.getElementById('epRecurring').checked = Boolean(p.isRecurring);
       document.getElementById('epRecFreq').value = p.recurrenceFreq || 'monthly';
@@ -2695,8 +2733,9 @@
       const name = document.getElementById('epName').value.trim();
       const total = parseFloat(document.getElementById('epTotal').value);
       const paidVal = parseFloat(document.getElementById('epPaid').value);
-      const dueDate = document.getElementById('epDue').value;
-      if (!name || isNaN(total) || total <= 0 || !dueDate) { showToast('Заполни название, сумму и дату', true); return; }
+      const noDue = Boolean(document.getElementById('epNoDue')?.checked);
+      const dueDate = noDue ? '' : document.getElementById('epDue').value;
+      if (!name || isNaN(total) || total <= 0 || (!noDue && !dueDate)) { showToast('Заполни название, сумму и дату', true); return; }
       const category = p.kind === 'debt'
         ? 'Долги'
         : (document.getElementById('epCategory')?.value || guessCategoryByTitle(name, 'Другое'));
@@ -2718,7 +2757,7 @@
       p.name = name; p.category = category; p.total = +total.toFixed(2);
       p.myPaid = newPaid;
       p.dueDate = dueDate;
-      p.isRecurring = document.getElementById('epRecurring').checked;
+      p.isRecurring = noDue ? false : document.getElementById('epRecurring').checked;
       p.recurrenceFreq = document.getElementById('epRecFreq').value || 'monthly';
       p.endDate = document.getElementById('epEndDate').value || '';
       p.required = document.getElementById('epRequired').checked;
@@ -2826,7 +2865,7 @@
         const saved = Math.max(0, Number(p.saved || 0));
         const rem = Math.max(0, +(total - saved).toFixed(2));
         const pct = total > 0 ? Math.min(100, Math.round(((p.done ? total : saved) / total) * 100)) : (p.done ? 100 : 0);
-        const wp = (!p.done && rem > 0) ? calcWeeklyPlan(rem, p.dueDate, saved) : null;
+        const wp = (!p.done && rem > 0 && p.dueDate) ? calcWeeklyPlan(rem, p.dueDate, saved) : null;
         return `<div onclick="openEditFromDay('purchase','${p.id}')" class="rounded-2xl p-3.5 space-y-2 cursor-pointer tap ${p.done ? 'surface-done' : 'surface'}">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
@@ -2834,7 +2873,7 @@
                 <div class="text-sm font-bold ${p.done ? 'text-emerald-300 line-through' : 'text-white'} truncate">${esc(p.title)}</div>
                 ${(!p.done && p.required) ? '<span class="px-1.5 py-0.5 rounded-full bg-pinkSoft/20 text-pinkLight text-[10px] font-bold">★</span>' : ''}
               </div>
-              <div class="text-[11px] text-muted mt-0.5">${fmt(p.done ? total : saved)} / ${fmt(total)} ₽${p.dueDate ? ` · до ${fmtDateShort(p.dueDate)}` : ''}${p.category ? ` · ${esc(p.category)}` : ''}</div>
+              <div class="text-[11px] text-muted mt-0.5">${fmt(p.done ? total : saved)} / ${fmt(total)} ₽${p.dueDate ? ` · до ${fmtDateShort(p.dueDate)}` : ' · без срока'}${p.category ? ` · ${esc(p.category)}` : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="event.stopPropagation(); openEditFromDay('purchase','${p.id}')" class="w-8 h-8 rounded-xl bg-bg border border-white/10 text-pinkLight text-xs flex items-center justify-center tap" title="Изменить">✎</button>
@@ -2842,7 +2881,7 @@
             </div>
           </div>
           ${total > 0 ? `<div class="h-1.5 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full ${p.done ? 'bg-emerald-400' : 'bg-pinkSoft'}" style="width:${pct}%"></div></div>` : ''}
-          ${!p.done && total > 0 && (rem <= 0 || wp?.doneForWeek) ? `<div class="text-[10px] text-emerald-300 font-semibold">✓ На этой неделе отложено</div>` : (wp && wp.needThisWeek > 0 ? `<div class="text-[10px] text-pinkLight font-semibold">На этой неделе: ${fmt(wp.needThisWeek)} ₽${wp.weeksLeft > 1 ? ` (${wp.weeksLeft} нед.)` : ''}</div>` : '')}
+          ${!p.done && total > 0 && p.dueDate && wp ? ((rem <= 0 || wp.doneForWeek) ? `<div class="text-[10px] text-emerald-300 font-semibold">✓ На этой неделе отложено</div>` : (wp.needThisWeek > 0 ? `<div class="text-[10px] text-pinkLight font-semibold">На этой неделе: ${fmt(wp.needThisWeek)} ₽${wp.weeksLeft > 1 ? ` (${wp.weeksLeft} нед.)` : ''}</div>` : '')) : ''}
         </div>`;
       }).join('') : '<div class="surface rounded-2xl p-4 text-xs text-center text-muted">Список покупок пуст</div>';
     }
@@ -2863,12 +2902,12 @@
         const saved = Math.max(0, Number(e.saved || 0));
         const rem = Math.max(0, +(total - saved).toFixed(2));
         const pct = total > 0 ? Math.min(100, Math.round(((e.done ? total : saved) / total) * 100)) : (e.done ? 100 : 0);
-        const wp = (!e.done && rem > 0) ? calcWeeklyPlan(rem, e.date, saved) : null;
+        const wp = (!e.done && rem > 0 && e.date) ? calcWeeklyPlan(rem, e.date, saved) : null;
         return `<div onclick="openEditFromDay('event','${e.id}')" class="rounded-2xl p-3.5 space-y-2 cursor-pointer tap ${e.done ? 'surface-done' : 'surface'}">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="text-sm font-bold ${e.done ? 'text-emerald-300 line-through' : 'text-white'} truncate">${esc(e.title)}</div>
-              <div class="text-[11px] text-muted mt-0.5">${total > 0 ? `${fmt(e.done ? total : saved)} / ${fmt(total)} ₽` : ''}${e.date ? `${total > 0 ? ' · ' : ''}до ${fmtDateShort(e.date)}` : ''}${e.category ? ` · ${esc(e.category)}` : ''}</div>
+              <div class="text-[11px] text-muted mt-0.5">${total > 0 ? `${fmt(e.done ? total : saved)} / ${fmt(total)} ₽` : ''}${e.date ? `${total > 0 ? ' · ' : ''}до ${fmtDateShort(e.date)}` : `${total > 0 ? ' · ' : ''}без срока`}${e.category ? ` · ${esc(e.category)}` : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="event.stopPropagation(); openEditFromDay('event','${e.id}')" class="w-8 h-8 rounded-xl bg-bg border border-white/10 text-pinkLight text-xs flex items-center justify-center tap" title="Изменить">✎</button>
@@ -2876,7 +2915,7 @@
             </div>
           </div>
           ${total > 0 ? `<div class="h-1.5 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full ${e.done ? 'bg-emerald-400' : 'bg-pinkSoft'}" style="width:${pct}%"></div></div>` : ''}
-          ${!e.done && total > 0 && (rem <= 0 || wp?.doneForWeek) ? `<div class="text-[10px] text-emerald-300 font-semibold">✓ На этой неделе отложено</div>` : (wp && wp.needThisWeek > 0 ? `<div class="text-[10px] text-pinkLight font-semibold">На этой неделе: ${fmt(wp.needThisWeek)} ₽${wp.weeksLeft > 1 ? ` (${wp.weeksLeft} нед.)` : ''}</div>` : '')}
+          ${!e.done && total > 0 && e.date && wp ? ((rem <= 0 || wp.doneForWeek) ? `<div class="text-[10px] text-emerald-300 font-semibold">✓ На этой неделе отложено</div>` : (wp.needThisWeek > 0 ? `<div class="text-[10px] text-pinkLight font-semibold">На этой неделе: ${fmt(wp.needThisWeek)} ₽${wp.weeksLeft > 1 ? ` (${wp.weeksLeft} нед.)` : ''}</div>` : '')) : ''}
         </div>`;
       }).join('') : '<div class="surface rounded-2xl p-4 text-xs text-center text-muted">Событий пока нет</div>';
     }
@@ -2884,6 +2923,8 @@
     function openAddPurchase() {
       document.getElementById('purTitle').value = '';
       document.getElementById('purAmount').value = '';
+      const purNoDue = document.getElementById('purNoDue');
+      if (purNoDue) { purNoDue.checked = false; toggleNoDueField('purNoDue', 'purDate'); }
       document.getElementById('purDate').value = getNovosibirskNowParts().isoDate;
       const reqEl = document.getElementById('purRequired');
       if (reqEl) reqEl.checked = false;
@@ -2894,7 +2935,8 @@
     function saveNewPurchase() {
       const title = document.getElementById('purTitle').value.trim();
       const amount = parseFloat(document.getElementById('purAmount').value) || 0;
-      const dueDate = document.getElementById('purDate').value;
+      const noDue = Boolean(document.getElementById('purNoDue')?.checked);
+      const dueDate = noDue ? '' : document.getElementById('purDate').value;
       const required = Boolean(document.getElementById('purRequired')?.checked);
       const category = document.getElementById('purCategory')?.value || guessCategoryByTitle(title, 'Другое');
       if (!title) { showToast('Введи название покупки', true); return; }
@@ -3032,6 +3074,8 @@
       document.getElementById('aeTitle').value = '';
       document.getElementById('aeAmount').value = '';
       document.getElementById('aeSaved').value = '0';
+      const aeNoDue = document.getElementById('aeNoDue');
+      if (aeNoDue) { aeNoDue.checked = false; toggleNoDueField('aeNoDue', 'aeDate'); }
       document.getElementById('aeDate').value = state.selectedDayKey || getNovosibirskNowParts().isoDate;
       fillExpenseCategorySelect('aeCategory', 'Другое');
       openSheet('addEventSheet');
@@ -3058,14 +3102,20 @@
       if (type === 'event') {
         const e = state.events.find(x => x.id === id); if (!e) return;
         titleEl.textContent = 'Редактировать событие';
-        nameIn.value = e.title || ''; amtIn.value = e.amount || ''; savedIn.value = e.saved || 0; dateIn.value = e.date || state.selectedDayKey;
+        nameIn.value = e.title || ''; amtIn.value = e.amount || ''; savedIn.value = e.saved || 0;
+        const aeNoDue = document.getElementById('aeNoDue');
+        if (aeNoDue) { aeNoDue.checked = !e.date; toggleNoDueField('aeNoDue', 'aeDate'); }
+        dateIn.value = e.date || '';
         savedBox.classList.remove('hidden'); reqBox.classList.add('hidden');
         catBox.classList.remove('hidden');
         fillExpenseCategorySelect('aeCategory', e.category || '', e.title || '');
       } else if (type === 'payment') {
         const p = state.payments.find(x => x.id === id); if (!p) return;
         titleEl.textContent = 'Редактировать платёж';
-        nameIn.value = p.name || ''; amtIn.value = p.total || ''; savedIn.value = p.myPaid || 0; dateIn.value = p.dueDate || state.selectedDayKey;
+        nameIn.value = p.name || ''; amtIn.value = p.total || ''; savedIn.value = p.myPaid || 0;
+        const aeNoDue = document.getElementById('aeNoDue');
+        if (aeNoDue) { aeNoDue.checked = !p.dueDate; toggleNoDueField('aeNoDue', 'aeDate'); }
+        dateIn.value = p.dueDate || '';
         savedBox.classList.remove('hidden'); reqBox.classList.remove('hidden'); reqIn.checked = Boolean(p.required);
         catBox.classList.toggle('hidden', p.kind === 'debt');
         if (p.kind !== 'debt') fillExpenseCategorySelect('aeCategory', p.category || '', p.name || '');
@@ -3084,7 +3134,10 @@
       } else if (type === 'purchase') {
         const p = (state.purchases || []).find(x => x.id === id); if (!p) return;
         titleEl.textContent = 'Редактировать покупку';
-        nameIn.value = p.title || ''; amtIn.value = p.amount || ''; savedIn.value = p.saved || 0; dateIn.value = p.dueDate || state.selectedDayKey;
+        nameIn.value = p.title || ''; amtIn.value = p.amount || ''; savedIn.value = p.saved || 0;
+        const aeNoDue = document.getElementById('aeNoDue');
+        if (aeNoDue) { aeNoDue.checked = !p.dueDate; toggleNoDueField('aeNoDue', 'aeDate'); }
+        dateIn.value = p.dueDate || '';
         savedBox.classList.remove('hidden'); reqBox.classList.remove('hidden'); reqIn.checked = Boolean(p.required);
         catBox.classList.remove('hidden');
         fillExpenseCategorySelect('aeCategory', p.category || '', p.title || '');
@@ -3108,7 +3161,8 @@
       const title = document.getElementById('aeTitle').value.trim();
       const amt = parseFloat(document.getElementById('aeAmount').value) || 0;
       const saved = Math.max(0, parseFloat(document.getElementById('aeSaved').value) || 0);
-      const date = document.getElementById('aeDate').value || state.selectedDayKey || getNovosibirskNowParts().isoDate;
+      const noDue = Boolean(document.getElementById('aeNoDue')?.checked);
+      const date = noDue ? '' : (document.getElementById('aeDate').value || state.selectedDayKey || getNovosibirskNowParts().isoDate);
       const required = Boolean(document.getElementById('aeRequired')?.checked);
       const category = document.getElementById('aeCategory')?.value || guessCategoryByTitle(title, 'Другое');
       if (!title) { showToast('Введи название', true); return; }
@@ -3185,9 +3239,9 @@
         state.events.push({ id: uid('ev'), date, title, category, amount: +amt.toFixed(2), saved: +saved.toFixed(2), done: false });
       }
 
-      state.selectedDayKey = date;
+      if (date) state.selectedDayKey = date;
       saveState(); closeSheet('addEventSheet'); renderAll();
-      if (document.getElementById('dayDetailSheet').classList.contains('open')) renderDayDetail(date);
+      if (date && document.getElementById('dayDetailSheet').classList.contains('open')) renderDayDetail(date);
     }
 
     function toggleEventDone(id) {
@@ -3317,497 +3371,377 @@
       const val = input.value.trim(); if (!val) return;
       if (!state.categories) state.categories = { expense: [], income: [] };
       if (!Array.isArray(state.categories[catManageMode])) state.categories[catManageMode] = [];
-      if (!state.categories[catManageMode].includes(val)) { state.categories[catManageMode].push(val); saveState(); haptic('light'); }
+      if (!state.categories[catManageMode].includes(val)) { state.categories[catManageMode].push(val); saveState(); }
       input.value = ''; renderUserCategoriesList(); renderTxCategoryOptions();
     }
 
     function removeUserCategory(idx) {
       if (!state.categories || !Array.isArray(state.categories[catManageMode])) return;
-      const [removed] = state.categories[catManageMode].splice(idx, 1);
-      if (removed && state.categoryLimits && removed in state.categoryLimits) {
-        delete state.categoryLimits[removed];
-      }
-      saveState(); renderUserCategoriesList(); renderTxCategoryOptions(); renderHistory();
+      state.categories[catManageMode].splice(idx, 1); saveState(); renderUserCategoriesList(); renderTxCategoryOptions();
     }
 
-    function saveTransaction(openPlanAfter = false) {
-      const amount = parsePositiveAmount(document.getElementById('txAmount').value);
-      if (isNaN(amount)) { showToast('Введи корректную сумму больше 0', true); return; }
+    function saveTransaction(openDistAfter = false) {
       const title = document.getElementById('txTitle').value.trim();
-      const category = document.getElementById('txCategory').value || 'Другое';
+      const amount = parsePositiveAmount(document.getElementById('txAmount').value);
+      const selectedCat = (document.getElementById('txCategory')?.value || '').trim();
+      const envId = (state.txMode === 'expense' ? (document.getElementById('txEnvelope')?.value || '') : '').trim();
+      const category = selectedCat && selectedCat !== 'Другое' ? selectedCat : (selectedCat || guessCategoryByTitle(title, 'Другое'));
       const isoDate = document.getElementById('txDate').value || getNovosibirskNowParts().isoDate;
+      if (!title || isNaN(amount)) { showToast('Укажи название и сумму больше 0', true); return; }
       const monthKey = isoDate.slice(0, 7);
-      const dateLabel = fmtDateShort(isoDate);
-      const envId = state.txMode === 'expense' ? (document.getElementById('txEnvelope')?.value || '') : '';
       const { mondayIso } = getCurrentWeekInfo();
 
       if (editingTxId !== null) {
         const idx = state.transactions.findIndex(x => String(x.id) === String(editingTxId));
         if (idx !== -1) {
-          const oldTx = state.transactions[idx];
-          const oldEff = txBalanceEffect(oldTx);
-          const oldAmt = Number(oldTx.amount || 0);
-          // Сначала откатываем старое влияние на баланс и сущность
-          if (oldEff !== 0) state.balance = +(state.balance - oldEff).toFixed(2);
-          revertEntityForTransaction(oldTx);
-
-          const newTx = {
-            ...oldTx,
-            type: state.txMode,
-            title: title || category,
-            category,
-            amount: +amount.toFixed(2),
-            isoDate,
-            monthKey,
-            date: dateLabel,
-            fromEnvelope: Boolean(envId),
-            goalId: envId || (oldTx.fromEnvelope ? null : oldTx.goalId),
-            weekKey: envId ? mondayIso : (oldTx.fromEnvelope ? null : oldTx.weekKey)
-          };
-          // Применяем новое влияние
-          if (newTx.fromEnvelope && newTx.goalId) {
-            const g = state.goals.find(x => x.id === newTx.goalId);
-            if (g) {
-              if (!g.weekSpent) g.weekSpent = {};
-              g.weekSpent[mondayIso] = +((Number(g.weekSpent[mondayIso]) || 0) + amount).toFixed(2);
+          const old = state.transactions[idx];
+          // Откатываем старое влияние на конверт
+          if (old.fromEnvelope && old.goalId) {
+            const oldG = state.goals.find(g => g.id === old.goalId);
+            const wk = old.weekKey || mondayIso;
+            if (oldG && oldG.weekSpent) {
+              oldG.weekSpent[wk] = Math.max(0, +((Number(oldG.weekSpent[wk]) || 0) - Number(old.amount || 0)).toFixed(2));
+              oldG.saved = envelopeWeek(oldG, wk).left;
+            }
+          }
+          state.balance = +(state.balance - txBalanceEffect(old)).toFixed(2);
+          old.title = title; old.category = category; old.amount = amount; old.isoDate = isoDate; old.monthKey = monthKey; old.date = fmtDateShort(isoDate);
+          if (envId) {
+            old.fromEnvelope = true; old.goalId = envId; old.weekKey = mondayIso;
+            const newG = state.goals.find(g => g.id === envId);
+            if (newG) {
+              if (!newG.weekSpent) newG.weekSpent = {};
+              newG.weekSpent[mondayIso] = +((Number(newG.weekSpent[mondayIso]) || 0) + amount).toFixed(2);
+              newG.saved = envelopeWeek(newG, mondayIso).left;
             }
           } else {
-            state.balance = +(state.balance + txBalanceEffect(newTx)).toFixed(2);
+            delete old.fromEnvelope;
           }
-          // Если операция была привязана не к конверту, восстанавливаем смещение
-          if (!newTx.fromEnvelope && newTx.paymentId && newTx.scheduleRowId) {
-            const p = state.payments.find(x => x.id === newTx.paymentId);
-            const r = p?.schedule?.find(x => x.id === newTx.scheduleRowId);
-            if (r) { r.paid = true; r.amount = +amount.toFixed(2); r.lastTxId = newTx.id; r.paidInMonthKey = monthKey; }
-          } else if (!newTx.fromEnvelope && newTx.paymentId) {
-            const p = state.payments.find(x => x.id === newTx.paymentId);
-            if (p) { p.myPaid = +(Number(p.myPaid || 0) + amount).toFixed(2); }
-          }
-          state.transactions[idx] = newTx;
+          state.balance = +(state.balance + txBalanceEffect(old)).toFixed(2);
         }
         editingTxId = null;
       } else {
-        const tx = {
-          id: uid('tx'),
-          type: state.txMode,
-          title: title || category,
-          category,
-          amount: +amount.toFixed(2),
-          isoDate,
-          monthKey,
-          date: dateLabel
-        };
+        const tx = { id: uid('tx'), type: state.txMode, title, category, amount, isoDate, monthKey, date: fmtDateShort(isoDate) };
         if (envId) {
           const g = state.goals.find(x => x.id === envId);
           if (g) {
-            if (!g.weekSpent) g.weekSpent = {};
-            g.weekSpent[mondayIso] = +((Number(g.weekSpent[mondayIso]) || 0) + amount).toFixed(2);
             tx.fromEnvelope = true;
             tx.goalId = g.id;
             tx.weekKey = mondayIso;
+            if (!g.weekSpent) g.weekSpent = {};
+            g.weekSpent[mondayIso] = +((Number(g.weekSpent[mondayIso]) || 0) + amount).toFixed(2);
+            g.saved = envelopeWeek(g, mondayIso).left;
           }
-        } else {
-          state.balance = +(state.balance + txBalanceEffect(tx)).toFixed(2);
         }
         state.transactions.unshift(tx);
+        state.balance = +(state.balance + txBalanceEffect(tx)).toFixed(2);
       }
+
       saveState(); haptic('medium'); closeSheet('txSheet'); renderAll();
-      if (openPlanAfter && state.txMode === 'income') openSimpleDistributePlan(amount);
+      if (openDistAfter && state.txMode === 'income') openSimpleDistributePlan(amount);
     }
 
-    function revertEntityForTransaction(tx) {
-      if (!tx) return;
-      const amt = Number(tx.amount || 0);
-      // Возврат выплаты за смены — снова отмечаем смены как неполученные
-      if (Array.isArray(tx.shiftDates) && tx.shiftDates.length > 0) {
-        tx.shiftDates.forEach(d => {
-          if (state.shifts?.[d]) {
-            state.shifts[d].received = false;
-            state.shifts[d].payoutTxId = null;
-          }
-        });
-      }
-      // Трата из конверта
-      if (tx.fromEnvelope && tx.goalId) {
-        const g = state.goals.find(x => x.id === tx.goalId);
+    function revertEntityForTransaction(t) {
+      if (!t) return;
+      if (t.fromEnvelope && t.goalId) {
+        const g = state.goals.find(x => x.id === t.goalId);
+        const wk = t.weekKey || getCurrentWeekInfo().mondayIso;
         if (g && g.weekSpent) {
-          const wk = tx.weekKey || getCurrentWeekInfo().mondayIso;
-          g.weekSpent[wk] = Math.max(0, +((Number(g.weekSpent[wk]) || 0) - amt).toFixed(2));
+          g.weekSpent[wk] = Math.max(0, +((Number(g.weekSpent[wk]) || 0) - Number(t.amount || 0)).toFixed(2));
+          g.saved = envelopeWeek(g, wk).left;
         }
         return;
       }
-      if (tx.goalId) {
-        const g = state.goals.find(x => x.id === tx.goalId);
+      if (t.goalId) {
+        const g = state.goals.find(x => x.id === t.goalId);
         if (g) {
-          g.saved = Math.max(0, +(Number(g.saved || 0) - amt).toFixed(2));
-          if (tx.weekKey && g.weekSaved && g.weekSaved[tx.weekKey] !== undefined) g.weekSaved[tx.weekKey] = Math.max(0, +((Number(g.weekSaved[tx.weekKey]) || 0) - amt).toFixed(2));
+          if (t.weekKey && g.weekSaved && g.weekSaved[t.weekKey]) {
+            g.weekSaved[t.weekKey] = Math.max(0, +(g.weekSaved[t.weekKey] - Number(t.amount || 0)).toFixed(2));
+          }
+          g.saved = Math.max(0, +(Number(g.saved || 0) - Number(t.amount || 0)).toFixed(2));
         }
       }
-      if (tx.paymentId && tx.scheduleRowId) {
-        const p = state.payments.find(x => x.id === tx.paymentId); const r = p?.schedule?.find(x => x.id === tx.scheduleRowId);
-        if (r) { r.paid = false; r.paidInMonthKey = null; if (r.lastTxId === tx.id) r.lastTxId = null; }
-      } else if (tx.paymentId) {
-        const p = state.payments.find(x => x.id === tx.paymentId);
+      if (t.paymentId) {
+        const p = state.payments.find(x => x.id === t.paymentId);
         if (p) {
-          if (tx.contribWho === 'partner') p.partnerPaid = Math.max(0, +(Number(p.partnerPaid || 0) - amt).toFixed(2));
-          else p.myPaid = Math.max(0, +(Number(p.myPaid || 0) - amt).toFixed(2));
-          if (Number(p.myPaid || 0) + Number(p.partnerPaid || 0) < Number(p.total || 0)) p.paidInMonthKey = null;
+          if (t.scheduleRowId && Array.isArray(p.schedule)) {
+            const r = p.schedule.find(x => x.id === t.scheduleRowId);
+            if (r) { r.paid = false; r.lastTxId = null; r.paidInMonthKey = null; }
+          } else {
+            if (t.contribWho === 'partner') p.partnerPaid = Math.max(0, +(Number(p.partnerPaid || 0) - Number(t.amount || 0)).toFixed(2));
+            else p.myPaid = Math.max(0, +(Number(p.myPaid || 0) - Number(t.amount || 0)).toFixed(2));
+            if (p.myPaid + Number(p.partnerPaid || 0) < p.total) p.paidInMonthKey = null;
+          }
         }
       }
-      if (tx.subId) {
-        const s = state.subscriptions.find(x => x.id === tx.subId);
-        if (s && (s.paidInMonthKey === tx.monthKey || s.lastTxId === tx.id)) { s.paidInMonthKey = null; s.lastTxId = null; }
+      if (t.subId) {
+        const s = state.subscriptions.find(x => x.id === t.subId);
+        if (s && s.lastTxId === t.id) { s.paidInMonthKey = null; s.lastTxId = null; }
       }
-      if (tx.purchaseId) {
-        const pur = (state.purchases || []).find(x => x.id === tx.purchaseId);
+      if (t.purchaseId) {
+        const pur = (state.purchases || []).find(x => x.id === t.purchaseId);
         if (pur) {
-          if (typeof pur.saved === 'number' && pur.saved > 0) pur.saved = Math.max(0, +(pur.saved - amt).toFixed(2));
-          if (pur.lastTxId === tx.id || Number(pur.saved || 0) < Number(pur.amount || 0)) { pur.done = false; pur.lastTxId = null; }
+          pur.saved = Math.max(0, +(Number(pur.saved || 0) - Number(t.amount || 0)).toFixed(2));
+          if (pur.saved < Number(pur.amount || 0)) pur.done = false;
         }
       }
-      if (tx.eventId) {
-        const ev = state.events.find(x => x.id === tx.eventId);
+      if (t.eventId) {
+        const ev = state.events.find(x => x.id === t.eventId);
         if (ev) {
-          if (typeof ev.saved === 'number' && ev.saved > 0) ev.saved = Math.max(0, +(ev.saved - amt).toFixed(2));
-          if (ev.lastTxId === tx.id || Number(ev.saved || 0) < Number(ev.amount || 0)) { ev.done = false; ev.lastTxId = null; }
+          ev.saved = Math.max(0, +(Number(ev.saved || 0) - Number(t.amount || 0)).toFixed(2));
+          if (ev.saved < Number(ev.amount || 0)) ev.done = false;
         }
+      }
+      if (Array.isArray(t.shiftDates)) {
+        t.shiftDates.forEach(d => { if (state.shifts?.[d]) state.shifts[d].received = false; });
       }
     }
 
     function deleteTransaction(id) {
-      const idx = state.transactions.findIndex(x => String(x.id) === String(id));
+      const idx = state.transactions.findIndex(t => String(t.id) === String(id));
       if (idx === -1) return;
       const t = state.transactions[idx];
       requestDeleteConfirm(
         'Удалить операцию?',
-        `«${t.title || t.category || 'Операция'}» (${fmt(t.amount)} ₽) будет удалена${t.fromEnvelope ? ', деньги вернутся в конверт.' : ', сумма вернётся на баланс.'}`,
+        `«${t.title}» на ${fmt(t.amount)} ₽ будет удалена, баланс и статусы обновятся.`,
         () => {
-          const curIdx = state.transactions.findIndex(x => String(x.id) === String(id));
-          if (curIdx === -1) return;
-          const tx = state.transactions[curIdx];
+          const i = state.transactions.findIndex(x => String(x.id) === String(id));
+          if (i === -1) return;
+          const tx = state.transactions[i];
           const eff = txBalanceEffect(tx);
           revertEntityForTransaction(tx);
           if (eff !== 0) state.balance = +(state.balance - eff).toFixed(2);
-          state.transactions.splice(curIdx, 1);
-          saveState(); renderAll();
+          state.transactions.splice(i, 1);
+          saveState(); haptic('light'); renderAll();
         }
       );
-    }
-
-    function setHistoryFilter(f) {
-      state.historyFilter = f;
-      document.querySelectorAll('.hfilter-btn').forEach(btn => {
-        const isActive = btn.dataset.hfilter === f;
-        btn.className = isActive ? 'hfilter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-pinkSoft text-[#141016] shrink-0' : 'hfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold surface text-muted shrink-0';
-      });
-      renderHistory();
-    }
-
-    function setHistorySearch(val) { historySearch = String(val || '').trim().toLowerCase(); renderHistory(); }
-    function setHistoryCatScope(scope) { historyCatScope = scope === 'income' ? 'income' : 'expense'; renderHistory(); }
-    function toggleHistoryCatExpanded() { historyCatExpanded = !historyCatExpanded; renderHistory(); }
-
-    function renderHistory() {
-      const list = document.getElementById('historyList');
-      if (!list) return;
-      const curKey = activeMonthKey();
-      const monthTx = state.transactions.filter(t => t.monthKey === curKey);
-      let inc = 0, exp = 0, pay = 0;
-      monthTx.forEach(t => { if (t.type === 'income') inc += t.amount; else if (t.type === 'expense') exp += t.amount; else pay += t.amount; });
-      document.getElementById('statIncome').textContent = `${fmt(inc)} ₽`;
-      document.getElementById('statExpense').textContent = `${fmt(exp)} ₽`;
-      document.getElementById('statPayments').textContent = `${fmt(pay)} ₽`;
-
-      const catBox = document.getElementById('historyCatBreakdown');
-      if (catBox) {
-        const scopeTx = monthTx.filter(t => historyCatScope === 'income' ? t.type === 'income' : (t.type === 'expense' || t.type === 'payment'));
-        if (scopeTx.length > 0) {
-          const map = {};
-          scopeTx.forEach(t => {
-            const k = t.category || (t.type === 'payment' ? 'Погашения' : 'Другое');
-            map[k] = +((map[k] || 0) + Number(t.amount || 0)).toFixed(2);
-          });
-          const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-          const maxVal = entries[0]?.[1] || 1;
-          const totalScope = +entries.reduce((s, [, v]) => s + v, 0).toFixed(2);
-          const barColor = historyCatScope === 'income' ? 'bg-emerald-400' : 'bg-pinkSoft';
-          const textColor = historyCatScope === 'income' ? 'text-emerald-300' : 'text-pinkSoft';
-          catBox.classList.remove('hidden');
-          catBox.innerHTML = `
-            <button type="button" onclick="toggleHistoryCatExpanded()" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left tap">
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-white">Аналитика по категориям</div>
-                <div class="text-[10px] text-muted mt-0.5">${historyCatScope === 'income' ? 'Доходы' : 'Расходы и погашения'} · ${fmt(totalScope)} ₽ (${entries.length})</div>
-              </div>
-              <span class="text-pinkLight text-xs font-bold shrink-0">${historyCatExpanded ? 'Свернуть ▲' : 'Показать ▼'}</span>
-            </button>
-            ${historyCatExpanded ? `
-            <div class="px-3.5 pb-3.5 pt-2 border-t border-white/5 space-y-2.5">
-              <div class="flex items-center justify-end">
-                <div class="flex gap-1 bg-bg p-0.5 rounded-lg">
-                  <button type="button" onclick="setHistoryCatScope('expense')" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${historyCatScope === 'expense' ? 'bg-pinkSoft text-[#141016]' : 'text-muted'}">Расходы</button>
-                  <button type="button" onclick="setHistoryCatScope('income')" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${historyCatScope === 'income' ? 'bg-emerald-400 text-[#141016]' : 'text-muted'}">Доходы</button>
-                </div>
-              </div>
-              <div class="space-y-2">${entries.map(([cat, sum]) => {
-                const limit = historyCatScope === 'expense' ? Number(state.categoryLimits?.[cat] || 0) : 0;
-                const over = limit > 0 && sum > limit;
-                const pct = limit > 0 ? Math.min(100, Math.round((sum / limit) * 100)) : Math.max(4, Math.round((sum / maxVal) * 100));
-                return `<div class="space-y-1"><div class="flex items-center justify-between text-[11px]"><span class="text-white font-semibold truncate">${esc(cat)}</span><span class="${over ? 'text-rose-300' : textColor} font-bold shrink-0 ml-2">${fmt(sum)}${limit > 0 ? ` / ${fmt(limit)}` : ''} ₽${over ? ' · сверх!' : ''}</span></div><div class="h-1.5 rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full ${over ? 'bg-rose-400' : barColor}" style="width:${pct}%"></div></div></div>`;
-              }).join('')}</div>
-            </div>` : ''}`;
-        } else catBox.classList.add('hidden');
-      }
-
-      const byType = state.historyFilter === 'all' ? monthTx : monthTx.filter(t => t.type === state.historyFilter);
-      const filtered = historySearch ? byType.filter(t => `${t.title || ''} ${t.category || ''}`.toLowerCase().includes(historySearch)) : byType;
-      if (!filtered.length) { list.innerHTML = `<div class="surface rounded-2xl p-5 text-center text-xs text-muted">${historySearch ? 'По запросу ничего не найдено.' : 'В этом месяце операций пока нет.'}</div>`; return; }
-
-      list.innerHTML = filtered.map(t => {
-        const isInc = t.type === 'income';
-        return `<div class="surface rounded-2xl p-3 flex items-center justify-between gap-2.5"><div class="min-w-0 flex items-center gap-2.5"><span class="w-8 h-8 rounded-xl ${isInc ? 'bg-emerald-500/15 text-emerald-300' : 'bg-pinkSoft/15 text-pinkSoft'} flex items-center justify-center text-xs font-extrabold shrink-0">${isInc ? '+' : '−'}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${esc(t.title)}</div><div class="text-[10px] text-muted">${esc(t.date || '')} · ${esc(t.category || '')}${t.fromEnvelope ? ' · из конверта' : ''}</div></div></div><div class="flex items-center gap-1.5 shrink-0"><span class="text-xs font-extrabold ${isInc ? 'text-emerald-300' : 'text-pinkSoft'}">${isInc ? '+' : '−'}${fmt(t.amount)} ₽</span><button onclick="openEditTransaction('${t.id}')" class="w-7 h-7 rounded-lg bg-bg border border-white/10 text-pinkLight text-[11px] flex items-center justify-center tap" title="Изменить">✎</button><button onclick="deleteTransaction('${t.id}')" class="w-7 h-7 rounded-lg bg-bg border border-white/10 text-muted hover:text-pinkSoft text-xs flex items-center justify-center tap" title="Удалить">✕</button></div></div>`;
-      }).join('');
-    }
-
-    function openEditBalance() { document.getElementById('directBalanceInput').value = state.balance; openSheet('editBalanceSheet'); }
-
-    function openUnclosedShift() {
-      const ready = getReadyToCloseShifts();
-      if (ready.length > 0) { openDayDetail(ready[0][0]); return; }
-      const pending = getPendingShiftPayoutGroup();
-      if (pending.entries.length > 0) { openDayDetail(pending.entries[0][0]); return; }
-      switchTab('calendar');
-    }
-
-    function getGoalWeeklyPlan(goal, nowDate = new Date()) {
-      const rem = Math.max(0, +(goal.target - goal.saved).toFixed(2));
-      const periodCfg = getEnvelopePeriodConfig();
-      const periodSaved = getEnvelopePeriodSaved(goal);
-      if (goal.kind === 'weekly') {
-        const periodTarget = +(Number(goal.target || 0) * periodCfg.multiplier).toFixed(2);
-        const w = envelopeWeek(goal);
-        const shortfall = Math.max(0, +(periodTarget - w.saved).toFixed(2));
-        return { weeksLeft: 1, needThisWeek: periodTarget, weekShortfall: shortfall, savedThisWeek: w.saved, doneForWeek: shortfall <= 0 };
-      }
-      if (!goal.dueDate) return { weeksLeft: 0, needThisWeek: rem, weekShortfall: rem, savedThisWeek: periodSaved, doneForWeek: rem <= 0 };
-      const due = new Date(`${goal.dueDate}T00:00:00`);
-      const now = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
-      const days = Math.round((due - now) / 86400000);
-      const weeksLeft = Math.max(1, Math.ceil((Math.max(0, days) + 1) / 7));
-      const needThisWeek = rem > 0 ? +Math.ceil(rem / weeksLeft).toFixed(2) : 0;
-      const weekShortfall = Math.max(0, +(needThisWeek - periodSaved).toFixed(2));
-      return { weeksLeft, needThisWeek, weekShortfall, savedThisWeek: periodSaved, doneForWeek: weekShortfall <= 0 };
     }
 
     function renderHome() {
       const balEl = document.getElementById('homeBalance');
       if (balEl) balEl.textContent = fmt(state.balance);
-      const shiftTextEl = document.getElementById('homePendingShiftsText');
-      if (shiftTextEl) {
-        const unclosed = getUnclosedShifts();
-        if (unclosed.length > 0) shiftTextEl.textContent = `Отметить смены: ${unclosed.length}`;
-        else shiftTextEl.textContent = 'Неотмеченных смен нет';
-      }
-      const monBanner = document.getElementById('mondayPayoutBanner'); const monText = document.getElementById('mondayPayoutText');
-      if (monBanner && monText) {
-        const pg = getPendingShiftPayoutGroup();
-        if (pg.total > 0) { monText.textContent = `${pg.payoutLabel} · ${fmt(pg.total)} ₽`; monBanner.classList.remove('hidden'); }
-        else monBanner.classList.add('hidden');
-      }
 
-      const forecastVal = document.getElementById('homeForecastValue');
-      if (forecastVal) {
-        const curMonthKey = currentRealMonthKey();
-        const todayIso = getNovosibirskNowParts().isoDate;
-        const monthEndIso = `${curMonthKey}-${String(new Date(Date.UTC(state.activeYear, state.activeMonth + 1, 0)).getUTCDate()).padStart(2, '0')}`;
-        const pendingIncome = Object.values(state.shifts || {}).filter(s => s && s.worked && s.payout > 0 && !s.received).reduce((sum, s) => sum + Number(s.payout || 0), 0);
-        let upcomingOut = 0;
-        state.payments.forEach(p => {
-          if (Array.isArray(p.schedule) && p.schedule.length > 0) {
-            p.schedule.filter(r => !r.paid && r.dueDate && r.dueDate <= monthEndIso).forEach(r => upcomingOut += Number(r.amount || 0));
-          } else {
-            const rem = Math.max(0, +(Number(p.total || 0) - Number(p.myPaid || 0) - Number(p.partnerPaid || 0)).toFixed(2));
-            if (rem > 0 && (!p.dueDate || p.dueDate <= monthEndIso || p.dueDate < todayIso)) upcomingOut += rem;
-          }
-        });
-        state.subscriptions.forEach(s => { if (s.paidInMonthKey !== curMonthKey) upcomingOut += Number(s.amount || 0); });
-        const forecast = +(Number(state.balance || 0) + pendingIncome - upcomingOut).toFixed(2);
-        forecastVal.textContent = `${forecast >= 0 ? '' : '−'}${fmt(Math.abs(forecast))} ₽`;
-        forecastVal.className = `font-extrabold ${forecast >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
-      }
-
-      const backupBox = document.getElementById('backupReminderBox');
-      if (backupBox) {
-        const todayIso = getNovosibirskNowParts().isoDate;
-        const dismissedToday = state.backupReminderDismissedIso === todayIso;
-        const lastIso = state.lastBackupIso ? state.lastBackupIso.slice(0, 10) : null;
-        const daysSince = lastIso ? Math.round((new Date(`${todayIso}T00:00:00Z`) - new Date(`${lastIso}T00:00:00Z`)) / 86400000) : 999;
-        const hasData = (state.transactions?.length || 0) > 0 || (state.payments?.length || 0) > 0;
-        if (hasData && daysSince >= 7 && !dismissedToday) {
-          backupBox.innerHTML = `<div class="rounded-2xl bg-amber-500/12 border border-amber-400/35 px-3.5 py-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-[11px] font-bold text-amber-200">${lastIso ? `Копия не обновлялась ${daysSince} дн.` : 'Сделай первую резервную копию'}</div><div class="text-[10px] text-muted">Чтобы не потерять данные при очистке кэша</div></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="exportBackupFile()" class="px-2.5 py-1.5 rounded-xl bg-amber-300 text-[#141016] text-[10px] font-extrabold tap">Скачать</button><button onclick="dismissBackupReminder()" class="w-6 h-6 rounded-lg text-muted hover:text-white text-xs tap">✕</button></div></div>`;
-        } else backupBox.innerHTML = '';
-      }
-
-      const overdueBox = document.getElementById('overdueAlertsBox');
-      if (overdueBox) {
-        const todayIso = getNovosibirskNowParts().isoDate;
-        const overdue = [];
-        state.payments.forEach(p => {
-          if (Array.isArray(p.schedule) && p.schedule.length > 0) {
-            p.schedule.filter(r => !r.paid && r.dueDate && r.dueDate < todayIso).forEach(r => overdue.push({ kind: 'scheduleRow', paymentId: p.id, rowId: r.id, title: `${p.name}${r.note ? ' (' + r.note + ')' : ''}`, amount: Number(r.amount || 0), dueDate: r.dueDate }));
-          } else {
-            const rem = Math.max(0, +(Number(p.total || 0) - Number(p.myPaid || 0) - Number(p.partnerPaid || 0)).toFixed(2));
-            if (rem > 0 && p.dueDate && p.dueDate < todayIso) overdue.push({ kind: 'payment', paymentId: p.id, rowId: null, title: p.name, amount: rem, dueDate: p.dueDate });
-          }
-        });
-        overdue.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-        if (overdue.length > 0) {
-          overdueBox.innerHTML = `
-            <div class="rounded-2xl bg-rose-500/12 border border-rose-500/45 p-3 space-y-2">
-              <div class="flex items-center justify-between text-xs font-extrabold text-rose-300">
-                <span>Просрочено: ${overdue.length}</span>
-                <button onclick="switchTab('payments')" class="text-[10px] text-rose-200 underline tap">К платежам</button>
-              </div>
-              <div class="space-y-1.5">${overdue.slice(0, 4).map(it => `
-                <div class="rounded-xl bg-bg/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                  <div class="min-w-0">
-                    <div class="font-bold text-white truncate">${esc(it.title)}</div>
-                    <div class="text-[10px] text-rose-200">${fmt(it.amount)} ₽ · ${fmtRelativeDue(it.dueDate)}</div>
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button onclick="openRescheduleSheet('${it.kind}','${it.paymentId}'${it.rowId ? `,'${it.rowId}'` : ''})" class="px-2 py-1 rounded-lg bg-card border border-white/15 text-[10px] font-bold text-white tap">Перенести</button>
-                    <button onclick="${it.kind === 'scheduleRow' ? `togglePaymentScheduleRow('${it.paymentId}','${it.rowId}')` : `togglePaymentPaid('${it.paymentId}')`}" class="px-2 py-1 rounded-lg bg-rose-400 text-[#141016] text-[10px] font-extrabold tap">✓</button>
-                  </div>
-                </div>`).join('')}</div>
-            </div>`;
-        } else overdueBox.innerHTML = '';
-      }
-
-      const mandBox = document.getElementById('mandatoryAlertsBox');
-      if (mandBox) {
-        const todayIso = getNovosibirskNowParts().isoDate; const curMonthKey = currentRealMonthKey(); const limitIso = shiftIsoDate(todayIso, 3); const urgent = [];
-        state.payments.forEach(p => {
-          if (Array.isArray(p.schedule) && p.schedule.length > 0) p.schedule.filter(r => !r.paid && r.dueDate >= todayIso && r.dueDate <= limitIso).forEach(r => urgent.push({ title: `${p.name}${r.note ? ' (' + r.note + ')' : ''}`, amount: Number(r.amount || 0), dueDate: r.dueDate, required: Boolean(p.required), kind: 'scheduleRow', paymentId: p.id, rowId: r.id }));
-          else { const rem = Math.max(0, +(Number(p.total || 0) - Number(p.myPaid || 0) - Number(p.partnerPaid || 0)).toFixed(2)); if (rem > 0 && p.dueDate && p.dueDate >= todayIso && p.dueDate <= limitIso) urgent.push({ title: p.name, amount: rem, dueDate: p.dueDate, required: Boolean(p.required), kind: 'payment', paymentId: p.id }); }
-        });
-        state.subscriptions.forEach(s => {
-          const dueInMonth = getSubDueDateInMonth(s, curMonthKey);
-          if (s.paidInMonthKey !== curMonthKey && dueInMonth && dueInMonth >= todayIso && dueInMonth <= limitIso) urgent.push({ title: s.name, amount: Number(s.amount || 0), dueDate: dueInMonth, required: Boolean(s.required), kind: 'sub', subId: s.id });
-        });
-        urgent.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-        if (!urgent.length) {
-          mandBox.innerHTML = '';
-        } else if (urgent.length === 1) {
-          const it = urgent[0];
-          mandBox.innerHTML = `<div class="rounded-2xl ${it.required ? 'surface-required' : 'surface'} px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-bold text-white truncate">${esc(it.title)} ${it.required ? '<span class="text-pinkLight">· ★</span>' : ''}</div><div class="text-[11px] text-muted">${fmt(it.amount)} ₽ · ${fmtRelativeDue(it.dueDate)}</div></div><button onclick="${it.kind === 'sub' ? `toggleSubPaid('${it.subId}')` : (it.kind === 'scheduleRow' ? `togglePaymentScheduleRow('${it.paymentId}','${it.rowId}')` : `togglePaymentPaid('${it.paymentId}')`)}" class="px-3 py-1.5 rounded-xl bg-pinkSoft text-[#141016] text-[11px] font-extrabold shrink-0 tap">✓</button></div>`;
+      const pendingGroup = getPendingShiftPayoutGroup();
+      const pendingText = document.getElementById('homePendingShiftsText');
+      if (pendingText) {
+        if (pendingGroup.entries.length > 0) {
+          pendingText.textContent = `${fmt(pendingGroup.total)} ₽ (${pendingGroup.entries.length} смен.) · выплата ${pendingGroup.payoutLabel}`;
         } else {
-          const hasReq = urgent.some(x => x.required);
-          mandBox.innerHTML = `
-            <div class="rounded-2xl ${hasReq ? 'surface-required' : 'surface'} overflow-hidden">
-              <button type="button" onclick="toggleUpcomingAlerts()" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left tap">
-                <div class="min-w-0">
-                  <div class="text-xs font-extrabold text-white">Скоро оплата · ${urgent.length}${hasReq ? ' <span class="text-pinkLight">· ★</span>' : ''}</div>
-                  <div class="text-[10px] text-muted mt-0.5">Ближайшие 3 дня · ${fmt(urgent.reduce((s, x) => s + x.amount, 0))} ₽</div>
-                </div>
-                <span class="text-xs font-bold text-pinkLight shrink-0">${upcomingAlertsExpanded ? 'Свернуть ▲' : 'Показать ▼'}</span>
-              </button>
-              ${upcomingAlertsExpanded ? `<div class="px-3 pb-3 pt-2 border-t border-white/10 space-y-1.5">${urgent.map(it => `
-                <div class="rounded-xl bg-bg/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                  <div class="min-w-0"><div class="font-bold text-white truncate">${esc(it.title)} ${it.required ? '<span class="text-pinkLight">· ★</span>' : ''}</div><div class="text-[10px] text-muted">${fmt(it.amount)} ₽ · ${fmtRelativeDue(it.dueDate)}</div></div>
-                  <button onclick="${it.kind === 'sub' ? `toggleSubPaid('${it.subId}')` : (it.kind === 'scheduleRow' ? `togglePaymentScheduleRow('${it.paymentId}','${it.rowId}')` : `togglePaymentPaid('${it.paymentId}')`)}" class="px-2.5 py-1 rounded-lg bg-pinkSoft text-[#141016] text-[10px] font-extrabold shrink-0 tap">✓</button>
-                </div>`).join('')}</div>` : ''}
-            </div>`;
+          const unclosed = getUnclosedShifts().length;
+          pendingText.textContent = unclosed > 0 ? `${unclosed} незакрытых смен` : 'Смен пока нет';
         }
       }
 
-      const goalsBox = document.getElementById('homeGoalsList'); const weeklyBox = document.getElementById('homeWeeklyBudgetList'); const cushionBox = document.getElementById('homeCushionCard');
+      const mondayBanner = document.getElementById('mondayPayoutBanner');
+      const mondayText = document.getElementById('mondayPayoutText');
+      if (mondayBanner && mondayText) {
+        const showBanner = pendingGroup.entries.length > 0 && pendingGroup.payoutDateIso <= getNovosibirskNowParts().isoDate;
+        mondayBanner.classList.toggle('hidden', !showBanner);
+        if (showBanner) mondayText.textContent = `Выплата ${fmt(pendingGroup.total)} ₽ (${pendingGroup.entries.length} смен.)`;
+      }
+
+      // Прогноз до конца месяца
+      const forecastEl = document.getElementById('homeForecastValue');
+      if (forecastEl) {
+        const curMk = currentRealMonthKey();
+        const { todayIso } = getCurrentWeekInfo();
+        const pendingIncome = getThisWeekShiftsPayoutTotal();
+        let upcomingPay = 0;
+        state.payments.forEach(p => {
+          if (Array.isArray(p.schedule) && p.schedule.length > 0) {
+            p.schedule.filter(r => !r.paid && r.dueDate && r.dueDate.startsWith(curMk)).forEach(r => upcomingPay += Number(r.amount || 0));
+          } else {
+            const rem = Math.max(0, Number(p.total || 0) - Number(p.myPaid || 0) - Number(p.partnerPaid || 0));
+            if (rem > 0 && (!p.dueDate || p.dueDate.startsWith(curMk))) upcomingPay += rem;
+          }
+        });
+        state.subscriptions.forEach(s => { if (s.paidInMonthKey !== curMk) upcomingPay += Number(s.amount || 0); });
+        (state.purchases || []).forEach(p => { if (!p.done && (!p.dueDate || p.dueDate.startsWith(curMk))) upcomingPay += Math.max(0, Number(p.amount || 0) - Number(p.saved || 0)); });
+        state.events.forEach(e => { if (!e.done && (!e.date || e.date.startsWith(curMk))) upcomingPay += Math.max(0, Number(e.amount || 0) - Number(e.saved || 0)); });
+        const forecast = +(Number(state.balance || 0) + pendingIncome - upcomingPay).toFixed(2);
+        forecastEl.textContent = `${forecast >= 0 ? '' : '−'}${fmt(Math.abs(forecast))} ₽`;
+        forecastEl.className = `font-extrabold ${forecast < 0 ? 'text-rose-300' : 'text-emerald-300'}`;
+        forecastEl.title = `Баланс ${fmt(state.balance)} + смены ${fmt(pendingIncome)} − планы ${fmt(upcomingPay)}`;
+      }
+
+      // Напоминание о бэкапе
+      const remBox = document.getElementById('backupReminderBox');
+      if (remBox) {
+        const todayIso = getNovosibirskNowParts().isoDate;
+        const lastBak = state.lastBackupIso ? new Date(state.lastBackupIso) : null;
+        const daysSinceBak = lastBak ? Math.floor((Date.now() - lastBak.getTime()) / 86400000) : 999;
+        const hasData = state.transactions.length > 0 || state.payments.length > 0 || state.goals.length > 0;
+        const dismissedToday = state.backupReminderDismissedIso === todayIso;
+        if (hasData && daysSinceBak >= 7 && !dismissedToday) {
+          remBox.innerHTML = `<div class="rounded-2xl bg-amber-500/12 border border-amber-400/35 px-3.5 py-2.5 flex items-center justify-between gap-2"><div class="min-w-0 text-[11px] text-amber-200 font-semibold">${lastBak ? `Бэкап был ${daysSinceBak} дн. назад` : 'Сохрани первую резервную копию'}</div><div class="flex items-center gap-1.5 shrink-0"><button onclick="exportBackupFile()" class="px-2.5 py-1 rounded-xl bg-amber-400 text-[#141016] text-[10px] font-extrabold tap">Сохранить</button><button onclick="dismissBackupReminder()" class="text-muted text-xs px-1 tap">✕</button></div></div>`;
+        } else remBox.innerHTML = '';
+      }
+
+      // Онбординг для нового пользователя
+      const { todayIso } = getCurrentWeekInfo();
+      const overdueBox = document.getElementById('overdueAlertsBox');
+      const alertsBox = document.getElementById('mandatoryAlertsBox');
+
+      if (!state.onboardingDone && state.transactions.length === 0 && state.payments.length === 0 && state.goals.length === 0 && state.balance === 0) {
+        if (overdueBox) {
+          overdueBox.innerHTML = `
+            <div class="surface-required rounded-2xl p-4 space-y-2.5">
+              <div class="text-sm font-extrabold text-white">Добро пожаловать!</div>
+              <p class="text-xs text-muted leading-relaxed">Начни с 3 шагов: укажи текущий баланс, добавь цели или конверты на неделю, и вноси платежи в разделе «Платежи».</p>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="openEditBalance()" class="py-2.5 rounded-xl bg-pinkSoft text-[#141016] text-xs font-extrabold tap">Указать баланс</button>
+                <button onclick="state.onboardingDone=true;saveState();renderHome();" class="py-2.5 rounded-xl bg-bg border border-white/10 text-muted text-xs font-bold tap">Понятно</button>
+              </div>
+            </div>`;
+        }
+        if (alertsBox) alertsBox.innerHTML = '';
+      } else {
+        // Просроченные
+        if (overdueBox) {
+          const overdue = [];
+          state.payments.forEach(p => {
+            if (Array.isArray(p.schedule) && p.schedule.length > 0) {
+              p.schedule.filter(r => !r.paid && r.dueDate && r.dueDate < todayIso).forEach(r => overdue.push({ kind: 'scheduleRow', paymentId: p.id, rowId: r.id, title: `${p.name}${r.note ? ' (' + r.note + ')' : ''}`, amt: r.amount, due: r.dueDate }));
+            } else {
+              const rem = Math.max(0, +(Number(p.total || 0) - Number(p.myPaid || 0) - Number(p.partnerPaid || 0)).toFixed(2));
+              if (rem > 0 && p.dueDate && p.dueDate < todayIso) overdue.push({ kind: 'payment', paymentId: p.id, title: p.name, amt: rem, due: p.dueDate });
+            }
+          });
+          overdueBox.innerHTML = overdue.length ? `
+            <div class="rounded-2xl bg-rose-500/12 border border-rose-500/45 p-3.5 space-y-2">
+              <div class="text-xs font-extrabold text-rose-300">Просрочено (${overdue.length})</div>
+              ${overdue.map(o => `<div class="rounded-xl bg-bg/70 px-3 py-2 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-bold text-white truncate">${esc(o.title)}</div><div class="text-[10px] text-rose-300">${fmt(o.amt)} ₽ · ${fmtRelativeDue(o.due)}</div></div><button onclick="openRescheduleSheet('${o.kind}','${o.paymentId}'${o.rowId ? `,'${o.rowId}'` : ''})" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[10px] font-bold shrink-0 tap">Перенести</button></div>`).join('')}
+            </div>` : '';
+        }
+
+        // Ближайшие обязательные (на 7 дней)
+        if (alertsBox) {
+          const curMk = currentRealMonthKey();
+          const in7 = shiftIsoDate(todayIso, 7);
+          const upcoming = [];
+          state.payments.forEach(p => {
+            if (!p.required) return;
+            if (Array.isArray(p.schedule) && p.schedule.length > 0) {
+              p.schedule.filter(r => !r.paid && r.dueDate >= todayIso && r.dueDate <= in7).forEach(r => upcoming.push({ title: p.name, amt: r.amount, due: r.dueDate }));
+            } else {
+              const rem = Math.max(0, +(Number(p.total || 0) - Number(p.myPaid || 0) - Number(p.partnerPaid || 0)).toFixed(2));
+              if (rem > 0 && p.dueDate >= todayIso && p.dueDate <= in7) upcoming.push({ title: p.name, amt: rem, due: p.dueDate });
+            }
+          });
+          state.subscriptions.forEach(s => {
+            if (!s.required || s.paidInMonthKey === curMk) return;
+            const d = getSubDueDateInMonth(s, curMk);
+            if (d >= todayIso && d <= in7) upcoming.push({ title: s.name, amt: s.amount, due: d });
+          });
+          upcoming.sort((a, b) => a.due.localeCompare(b.due));
+          if (upcoming.length === 0) alertsBox.innerHTML = '';
+          else {
+            const totalUp = upcoming.reduce((s, x) => s + Number(x.amt || 0), 0);
+            alertsBox.innerHTML = `
+              <div class="surface-required rounded-2xl overflow-hidden">
+                <button type="button" onclick="toggleUpcomingAlerts()" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left tap">
+                  <div class="text-xs font-extrabold text-pinkLight">Ближайшие обязательные · ${upcoming.length} (${fmt(totalUp)} ₽)</div>
+                  <span class="text-xs font-bold text-pinkLight">${upcomingAlertsExpanded ? '▲' : '▼'}</span>
+                </button>
+                ${upcomingAlertsExpanded ? `<div class="px-3 pb-3 pt-2 border-t border-white/10 space-y-1.5">${upcoming.map(u => `<div class="flex items-center justify-between text-xs"><span class="text-white font-semibold truncate">${esc(u.title)}</span><span class="text-muted shrink-0 ml-2">${fmt(u.amt)} ₽ · ${fmtDateShort(u.due)}</span></div>`).join('')}</div>` : ''}
+              </div>`;
+          }
+        }
+      }
+
+      // Цели (без конвертов и подушки)
+      const goalsBox = document.getElementById('homeGoalsList');
       if (goalsBox) {
         const list = state.goals.filter(g => g.kind !== 'weekly' && g.id !== 'g_cushion');
         goalsBox.innerHTML = list.length ? list.map(g => {
           const pct = Math.min(100, Math.round((g.saved / Math.max(1, g.target)) * 100)); const isDone = g.saved >= g.target; const gp = getGoalWeeklyPlan(g);
-          return `<div onclick="openGoalSave('${g.id}')" class="rounded-2xl p-3.5 space-y-2 cursor-pointer tap ${isDone ? 'surface-done' : 'surface'}"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold ${isDone ? 'text-emerald-300' : 'text-white'} truncate">${esc(g.title)}</div><div class="text-[11px] text-muted mt-0.5">${fmt(g.saved)} / ${fmt(g.target)} ₽${g.dueDate ? ` · до ${fmtDateShort(g.dueDate)}` : ' · без срока'}</div></div><button onclick="event.stopPropagation(); openGoalEditSaved('${g.id}')" class="w-8 h-8 rounded-xl bg-bg border border-white/10 text-pinkLight text-xs flex items-center justify-center shrink-0 tap" title="Изменить">✎</button></div><div class="h-1.5 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full ${isDone ? 'bg-emerald-400' : 'bg-pinkSoft'}" style="width:${pct}%"></div></div>${!isDone && gp.needThisWeek > 0 ? `<div class="text-[10px] ${gp.doneForWeek ? 'text-emerald-300' : 'text-pinkLight'} font-semibold">${gp.doneForWeek ? '✓ На этой неделе выполнено' : `План на неделю: ${fmt(gp.needThisWeek)} ₽`}</div>` : ''}</div>`;
+          return `<div onclick="openGoalSave('${g.id}')" class="rounded-2xl p-3.5 space-y-2 cursor-pointer tap ${isDone ? 'surface-done' : 'surface'}"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold ${isDone ? 'text-emerald-300' : 'text-white'} truncate">${esc(g.title)}</div><div class="text-[11px] text-muted mt-0.5">${fmt(g.saved)} / ${fmt(g.target)} ₽${g.dueDate ? ` · до ${fmtDateShort(g.dueDate)}` : ' · без срока'}</div></div><button onclick="event.stopPropagation(); openGoalEditSaved('${g.id}')" class="w-8 h-8 rounded-xl bg-bg border border-white/10 text-pinkLight text-xs flex items-center justify-center shrink-0 tap" title="Изменить">✎</button></div><div class="h-1.5 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full ${isDone ? 'bg-emerald-400' : 'bg-pinkSoft'}" style="width:${pct}%"></div></div>${!isDone && g.dueDate && gp.needThisWeek > 0 ? `<div class="text-[10px] ${gp.doneForWeek ? 'text-emerald-300' : 'text-pinkLight'} font-semibold">${gp.doneForWeek ? '✓ На этой неделе выполнено' : `План на неделю: ${fmt(gp.needThisWeek)} ₽`}</div>` : ''}</div>`;
         }).join('') : '<div class="surface rounded-2xl p-4 text-xs text-center text-muted">Целей пока нет</div>';
       }
+
+      // Недельные конверты
+      const weeklyBox = document.getElementById('homeWeeklyBudgetList');
       if (weeklyBox) {
         const list = state.goals.filter(g => g.kind === 'weekly');
         weeklyBox.innerHTML = list.length ? list.map(g => {
           const w = envelopeWeek(g);
-          const pct = Math.min(100, Math.round((w.left / Math.max(1, g.target)) * 100));
+          const target = Math.max(0, Number(g.target || 0));
+          const pct = target > 0 ? Math.min(100, Math.round((w.left / target) * 100)) : 0;
+          const isLow = w.saved > 0 && w.left === 0;
           return `<div onclick="openGoalSave('${g.id}')" class="rounded-2xl p-3.5 space-y-2 cursor-pointer tap surface">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-sm font-bold text-white truncate">${esc(g.title)}${g.category ? ` <span class="text-[10px] font-semibold text-muted">· ${esc(g.category)}</span>` : ''}</div>
-                <div class="text-[11px] text-muted mt-0.5">Остаток: <span class="text-emerald-300 font-bold">${fmt(w.left)} ₽</span> · лимит ${fmt(g.target)} ₽${w.spent > 0 ? ` · потрачено ${fmt(w.spent)} ₽` : ''}</div>
+                <div class="text-sm font-bold text-white truncate">${esc(g.title)}</div>
+                <div class="text-[11px] text-muted mt-0.5">Остаток: <span class="${isLow ? 'text-rose-300' : 'text-emerald-300'} font-bold">${fmt(w.left)} ₽</span> · лимит ${fmt(target)} ₽/нед.${w.spent > 0 ? ` · потрачено ${fmt(w.spent)} ₽` : ''}</div>
               </div>
               <button onclick="event.stopPropagation(); openGoalEditSaved('${g.id}')" class="w-8 h-8 rounded-xl bg-bg border border-white/10 text-pinkLight text-xs flex items-center justify-center shrink-0 tap" title="Изменить">✎</button>
             </div>
-            <div class="h-1.5 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:${pct}%"></div></div>
+            <div class="h-1.5 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full ${isLow ? 'bg-rose-400' : 'bg-emerald-400'}" style="width:${pct}%"></div></div>
           </div>`;
-        }).join('') : '<div class="surface rounded-2xl p-4 text-xs text-center text-muted">Недельных конвертов пока нет</div>';
+        }).join('') : '<div class="surface rounded-2xl p-4 text-xs text-center text-muted">Конвертов на неделю пока нет</div>';
       }
+
+      // Финансовая подушка
+      const cushionBox = document.getElementById('homeCushionCard');
       if (cushionBox) {
         const c = state.goals.find(g => g.id === 'g_cushion');
-        if (c) {
-          const pct = Math.min(100, Math.round((c.saved / Math.max(1, c.target)) * 100));
-          cushionBox.innerHTML = `<div onclick="openGoalSave('${c.id}')" class="rounded-2xl p-4 space-y-2.5 cursor-pointer tap surface"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-extrabold text-white truncate">${esc(c.title)}</div><div class="text-xs text-emerald-300 font-bold mt-0.5">${fmt(c.saved)} / ${fmt(c.target)} ₽ (${pct}%)</div></div><button onclick="event.stopPropagation(); openGoalEditSaved('${c.id}')" class="w-8 h-8 rounded-xl bg-bg border border-white/10 text-pinkLight text-xs flex items-center justify-center shrink-0 tap" title="Изменить">✎</button></div><div class="h-2 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:${pct}%"></div></div></div>`;
+        if (!c) {
+          cushionBox.innerHTML = `<button onclick="ensureCushionGoal();renderHome();" class="w-full surface rounded-2xl p-3.5 text-xs font-bold text-emerald-300 tap">+ Добавить финансовую подушку</button>`;
         } else {
-          cushionBox.innerHTML = `<button type="button" onclick="ensureCushionGoal();renderAll();" class="w-full rounded-2xl p-4 surface text-xs font-bold text-emerald-300 tap">+ Создать финансовую подушку</button>`;
+          const pct = Math.min(100, Math.round((c.saved / Math.max(1, c.target)) * 100));
+          cushionBox.innerHTML = `<div onclick="openGoalSave('${c.id}')" class="surface rounded-2xl p-3.5 space-y-2 cursor-pointer tap">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-emerald-300 truncate">${esc(c.title)}</div>
+                <div class="text-[11px] text-muted mt-0.5">${fmt(c.saved)} / ${fmt(c.target)} ₽</div>
+              </div>
+              <button onclick="event.stopPropagation(); openGoalEditSaved('${c.id}')" class="w-8 h-8 rounded-xl bg-bg border border-white/10 text-pinkLight text-xs flex items-center justify-center shrink-0 tap" title="Изменить">✎</button>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:${pct}%"></div></div>
+          </div>`;
         }
       }
     }
 
-    function openAddGoal(kind = 'goal') {
-      document.getElementById('agTitle').value = '';
-      document.getElementById('agTarget').value = '';
-      document.getElementById('agSaved').value = '';
-      document.getElementById('agDue').value = '';
-      fillExpenseCategorySelect('agCategory', 'Другое');
-      setAddGoalKind(kind);
-      openSheet('addGoalSheet');
+    function openUnclosedShift() {
+      const ready = getReadyToCloseShifts();
+      if (ready.length > 0) {
+        openDayDetail(ready[0][0]);
+        return;
+      }
+      const unclosed = getUnclosedShifts();
+      if (unclosed.length > 0) {
+        openDayDetail(unclosed[0][0]);
+        return;
+      }
+      switchTab('calendar');
     }
 
-    function setAddGoalKind(kind) {
-      addGoalKind = kind;
-      document.getElementById('agKindGoalBtn').className = kind === 'goal' ? 'py-2 rounded-lg text-xs font-bold bg-pinkSoft text-[#141016]' : 'py-2 rounded-lg text-xs font-bold text-muted';
-      document.getElementById('agKindWeeklyBtn').className = kind === 'weekly' ? 'py-2 rounded-lg text-xs font-bold bg-pinkSoft text-[#141016]' : 'py-2 rounded-lg text-xs font-bold text-muted';
-      document.getElementById('agDueBox').classList.toggle('hidden', kind === 'weekly');
-      document.getElementById('agCategoryBox').classList.toggle('hidden', kind !== 'weekly');
-    }
-
-    function saveNewGoal() {
-      const title = document.getElementById('agTitle').value.trim();
-      const target = parsePositiveAmount(document.getElementById('agTarget').value);
-      const savedRaw = parseFloat(document.getElementById('agSaved').value);
-      const saved = isNaN(savedRaw) ? 0 : Math.max(0, +savedRaw.toFixed(2));
-      const dueDate = addGoalKind === 'weekly' ? '' : (document.getElementById('agDue').value || '');
-      const category = addGoalKind === 'weekly' ? (document.getElementById('agCategory')?.value || guessCategoryByTitle(title, 'Другое')) : '';
-      if (!title || isNaN(target)) { showToast('Укажи название и сумму больше 0', true); return; }
-      const { mondayIso } = getCurrentWeekInfo();
-      const weekSaved = {};
-      if (saved > 0) weekSaved[mondayIso] = saved;
-      state.goals.push({ id: uid('g'), title, category, target, saved, dueDate, kind: addGoalKind, weekSaved, weekSpent: {} });
-      saveState(); haptic('light'); closeSheet('addGoalSheet'); renderAll();
-    }
-
-    function openGoalSave(id) {
-      const g = state.goals.find(x => x.id === id); if (!g) return;
-      state.selectedGoalId = id;
-      document.getElementById('gsTitle').textContent = `Внести: ${g.title}`;
-      document.getElementById('gsMeta').textContent = g.kind === 'weekly'
-        ? `Остаток: ${fmt(envelopeWeek(g).left)} / ${fmt(g.target)} ₽`
-        : `Накоплено: ${fmt(g.saved)} / ${fmt(g.target)} ₽`;
+    function openGoalSave(goalId) {
+      const g = state.goals.find(x => x.id === goalId);
+      if (!g) return;
+      state.selectedGoalId = goalId;
+      document.getElementById('gsTitle').textContent = g.title;
+      if (g.kind === 'weekly') {
+        const w = envelopeWeek(g);
+        document.getElementById('gsMeta').textContent = `В конверте: ${fmt(w.left)} ₽ · лимит ${fmt(g.target)} ₽/нед.`;
+      } else {
+        document.getElementById('gsMeta').textContent = `Накоплено: ${fmt(g.saved)} / ${fmt(g.target)} ₽`;
+      }
       document.getElementById('gsAmount').value = '';
       openSheet('goalSaveSheet');
     }
 
     function saveGoalContribution() {
-      const g = state.goals.find(x => x.id === state.selectedGoalId); if (!g) return;
-      const amt = parsePositiveAmount(document.getElementById('gsAmount').value);
-      if (isNaN(amt)) { showToast('Введи сумму больше 0', true); return; }
-      const { mondayIso, todayIso } = getCurrentWeekInfo();
+      const g = state.goals.find(x => x.id === state.selectedGoalId);
+      if (!g) return;
+      const amt = parsePositiveAmount(document.getElementById('gsAmount')?.value);
+      if (isNaN(amt)) { showToast('Укажи сумму больше 0', true); return; }
+      const { mondayIso } = getCurrentWeekInfo();
+      const todayIso = getNovosibirskNowParts().isoDate;
       if (!g.weekSaved) g.weekSaved = {};
       g.weekSaved[mondayIso] = +((Number(g.weekSaved[mondayIso]) || 0) + amt).toFixed(2);
-      g.saved = +(Number(g.saved || 0) + amt).toFixed(2);
+      g.saved = g.kind === 'weekly' ? envelopeWeek(g, mondayIso).left : +(Number(g.saved || 0) + amt).toFixed(2);
       state.balance = +(Number(state.balance || 0) - amt).toFixed(2);
       state.transactions.unshift({
         id: uid('tx'), type: 'payment', title: `Отложено: ${g.title}`,
@@ -3818,70 +3752,211 @@
       saveState(); haptic('medium'); closeSheet('goalSaveSheet'); renderAll();
     }
 
-    function openGoalEditSaved(id) {
-      const g = state.goals.find(x => x.id === id); if (!g) return;
-      state.selectedGoalId = id;
+    function openEditBalance() {
+      document.getElementById('directBalanceInput').value = state.balance;
+      openSheet('editBalanceSheet');
+    }
+
+    function getGoalWeeklyPlan(g) {
+      if (!g) return { needThisWeek: 0, weekShortfall: 0, weeksLeft: 0, doneForWeek: false };
+      const { mondayIso } = getCurrentWeekInfo();
+      const savedThisWeek = Number(g.weekSaved?.[mondayIso] || 0);
+      if (g.kind === 'weekly') {
+        const shortfall = Math.max(0, +(Number(g.target || 0) - savedThisWeek).toFixed(2));
+        return { needThisWeek: Number(g.target || 0), weekShortfall: shortfall, weeksLeft: 1, doneForWeek: shortfall <= 0 };
+      }
+      const rem = Math.max(0, +(Number(g.target || 0) - Number(g.saved || 0)).toFixed(2));
+      return calcWeeklyPlan(rem, g.dueDate, savedThisWeek);
+    }
+
+    function setAddGoalKind(kind) {
+      addGoalKind = kind === 'weekly' ? 'weekly' : 'goal';
+      document.getElementById('agKindGoalBtn').className = addGoalKind === 'goal' ? 'py-2 rounded-lg text-xs font-bold bg-pinkSoft text-[#141016]' : 'py-2 rounded-lg text-xs font-bold text-muted';
+      document.getElementById('agKindWeeklyBtn').className = addGoalKind === 'weekly' ? 'py-2 rounded-lg text-xs font-bold bg-pinkSoft text-[#141016]' : 'py-2 rounded-lg text-xs font-bold text-muted';
+      document.getElementById('agDueBox').classList.toggle('hidden', addGoalKind === 'weekly');
+      document.getElementById('agCategoryBox').classList.toggle('hidden', addGoalKind !== 'weekly');
+    }
+
+    function openAddGoal(kind = 'goal') {
+      document.getElementById('agTitle').value = '';
+      document.getElementById('agTarget').value = '';
+      document.getElementById('agSaved').value = '';
+      const agNoDue = document.getElementById('agNoDue');
+      if (agNoDue) { agNoDue.checked = false; toggleNoDueField('agNoDue', 'agDue'); }
+      document.getElementById('agDue').value = '';
+      fillExpenseCategorySelect('agCategory', 'Другое');
+      setAddGoalKind(kind);
+      openSheet('addGoalSheet');
+    }
+
+    function saveNewGoal() {
+      const title = document.getElementById('agTitle').value.trim();
+      const target = parsePositiveAmount(document.getElementById('agTarget').value);
+      const savedRaw = parseFloat(document.getElementById('agSaved').value);
+      const saved = isNaN(savedRaw) ? 0 : Math.max(0, +savedRaw.toFixed(2));
+      const noDue = Boolean(document.getElementById('agNoDue')?.checked);
+      const dueDate = (addGoalKind === 'weekly' || noDue) ? '' : (document.getElementById('agDue').value || '');
+      const category = addGoalKind === 'weekly' ? (document.getElementById('agCategory')?.value || guessCategoryByTitle(title, 'Другое')) : '';
+      if (!title || isNaN(target)) { showToast('Укажи название и сумму больше 0', true); return; }
+      const { mondayIso } = getCurrentWeekInfo();
+      const weekSaved = (addGoalKind === 'weekly' && saved > 0) ? { [mondayIso]: saved } : {};
+      state.goals.push({ id: uid('g'), title, category, target, saved, dueDate, kind: addGoalKind, weekSaved, weekSpent: {} });
+      saveState(); haptic('medium'); closeSheet('addGoalSheet'); renderAll();
+    }
+
+    function toggleGoalNoDue() {
+      const cb = document.getElementById('geNoDue');
+      const input = document.getElementById('geDue');
+      if (!cb || !input) return;
+      input.disabled = cb.checked;
+      input.classList.toggle('opacity-40', cb.checked);
+      if (cb.checked) input.value = '';
+    }
+
+    function openGoalEditSaved(goalId) {
+      const g = state.goals.find(x => x.id === goalId);
+      if (!g) return;
+      state.selectedGoalId = goalId;
       document.getElementById('geTitle').value = g.title || '';
       document.getElementById('geTarget').value = g.target ?? '';
       document.getElementById('geSaved').value = g.kind === 'weekly' ? envelopeWeek(g).left : (g.saved ?? 0);
       const isWeekly = g.kind === 'weekly';
+      document.getElementById('geDueBox').classList.toggle('hidden', isWeekly);
       document.getElementById('geCategoryBox').classList.toggle('hidden', !isWeekly);
       if (isWeekly) fillExpenseCategorySelect('geCategory', g.category || '', g.title || '');
-      document.getElementById('geDueBox').classList.toggle('hidden', isWeekly || g.id === 'g_cushion');
       document.getElementById('geNoDue').checked = !g.dueDate;
       document.getElementById('geDue').value = g.dueDate || '';
       toggleGoalNoDue();
       openSheet('goalEditSavedSheet');
     }
 
-    function toggleGoalNoDue() {
-      const noDue = document.getElementById('geNoDue')?.checked;
-      const dueIn = document.getElementById('geDue');
-      if (dueIn) dueIn.disabled = Boolean(noDue);
-    }
-
     function saveGoalEditSaved() {
-      const g = state.goals.find(x => x.id === state.selectedGoalId); if (!g) return;
+      const g = state.goals.find(x => x.id === state.selectedGoalId);
+      if (!g) return;
       const title = document.getElementById('geTitle').value.trim();
       const target = parsePositiveAmount(document.getElementById('geTarget').value);
       const savedRaw = parseFloat(document.getElementById('geSaved').value);
-      const newSaved = isNaN(savedRaw) ? 0 : Math.max(0, +savedRaw.toFixed(2));
+      const saved = isNaN(savedRaw) ? 0 : Math.max(0, +savedRaw.toFixed(2));
       if (!title || isNaN(target)) { showToast('Укажи название и сумму больше 0', true); return; }
       g.title = title; g.target = target;
       if (g.kind === 'weekly') {
         const { mondayIso } = getCurrentWeekInfo();
-        g.category = document.getElementById('geCategory')?.value || guessCategoryByTitle(title, 'Другое');
+        g.category = document.getElementById('geCategory')?.value || g.category || 'Другое';
         const curSpent = Number(g.weekSpent?.[mondayIso] || 0);
         if (!g.weekSaved) g.weekSaved = {};
-        g.weekSaved[mondayIso] = +(newSaved + curSpent).toFixed(2);
-        g.saved = newSaved;
+        g.weekSaved[mondayIso] = +(saved + curSpent).toFixed(2);
+        g.saved = saved;
       } else {
-        g.saved = newSaved;
-        g.dueDate = (g.id === 'g_cushion' || document.getElementById('geNoDue').checked) ? '' : (document.getElementById('geDue').value || '');
+        g.saved = saved;
+        g.dueDate = document.getElementById('geNoDue').checked ? '' : (document.getElementById('geDue').value || '');
       }
       saveState(); haptic('light'); closeSheet('goalEditSavedSheet'); renderAll();
     }
 
     function deleteCurrentGoal() {
-      const g = state.goals.find(x => x.id === state.selectedGoalId); if (!g) return;
-      const isWeekly = g.kind === 'weekly';
-      const left = isWeekly ? envelopeWeek(g).left : 0;
+      const g = state.goals.find(x => x.id === state.selectedGoalId);
+      if (!g) return;
       const hasTx = countTransactionsForEntity('goal', g.id) > 0;
       requestDeleteConfirm(
-        isWeekly ? 'Удалить конверт?' : 'Удалить цель?',
-        isWeekly
-          ? `«${g.title}» будет удалён${left > 0 ? `, остаток ${fmt(left)} ₽ вернётся на баланс.` : '.'}`
-          : (hasTx ? `По цели «${g.title}» есть записи в истории. Убрать из списка или удалить с возвратом?` : `«${g.title}» будет удалена.`),
+        'Удалить цель?',
+        hasTx ? `По «${g.title}» есть операции в истории.` : `«${g.title}» будет удалена.`,
         () => { deleteEntityWithRollback('goal', g.id); saveState(); closeSheet('goalEditSavedSheet'); renderAll(); },
-        (!isWeekly && hasTx) ? () => { deleteEntityKeepHistory('goal', g.id); saveState(); closeSheet('goalEditSavedSheet'); renderAll(); showToast('Цель убрана (история сохранена)'); } : null
+        hasTx ? () => { deleteEntityKeepHistory('goal', g.id); saveState(); closeSheet('goalEditSavedSheet'); renderAll(); } : null
       );
     }
 
+    // История и аналитика
+    function setHistoryFilter(f) {
+      state.historyFilter = f;
+      document.querySelectorAll('.hfilter-btn').forEach(btn => {
+        const active = btn.dataset.hfilter === f;
+        btn.className = active
+          ? 'hfilter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-pinkSoft text-[#141016] shrink-0'
+          : 'hfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold surface text-muted shrink-0';
+      });
+      renderHistory();
+    }
+
+    function setHistorySearch(val) {
+      historySearch = String(val || '').trim().toLowerCase();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const mk = activeMonthKey();
+      const monthTx = state.transactions.filter(t => (t.monthKey || (t.isoDate || '').slice(0, 7)) === mk);
+      let inc = 0, exp = 0, pay = 0;
+      const catTotals = {};
+      monthTx.forEach(t => {
+        const a = Number(t.amount || 0);
+        if (t.type === 'income') inc += a;
+        else if (t.type === 'expense') { exp += a; const c = t.category || 'Другое'; catTotals[c] = (catTotals[c] || 0) + a; }
+        else if (t.type === 'payment') { pay += a; }
+      });
+
+      const elInc = document.getElementById('statIncome');
+      const elExp = document.getElementById('statExpense');
+      const elPay = document.getElementById('statPayments');
+      if (elInc) elInc.textContent = `${fmt(inc)} ₽`;
+      if (elExp) elExp.textContent = `${fmt(exp)} ₽`;
+      if (elPay) elPay.textContent = `${fmt(pay)} ₽`;
+
+      const catBox = document.getElementById('historyCatBreakdown');
+      if (catBox) {
+        const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+        if (!entries.length) { catBox.classList.add('hidden'); }
+        else {
+          catBox.classList.remove('hidden');
+          const shown = historyCatExpanded ? entries : entries.slice(0, 4);
+          catBox.innerHTML = `<div class="p-3.5 space-y-2">
+            <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-muted uppercase tracking-wider">Расходы по категориям</span>${entries.length > 4 ? `<button type="button" onclick="historyCatExpanded=!historyCatExpanded;renderHistory();" class="text-[10px] font-bold text-pinkLight tap">${historyCatExpanded ? 'Свернуть' : 'Все'}</button>` : ''}</div>
+            ${shown.map(([cat, amt]) => {
+              const lim = Number(state.categoryLimits?.[cat] || 0);
+              const pct = lim > 0 ? Math.min(100, Math.round((amt / lim) * 100)) : Math.min(100, Math.round((amt / Math.max(1, exp)) * 100));
+              const over = lim > 0 && amt > lim;
+              return `<div class="space-y-1"><div class="flex items-center justify-between text-xs"><span class="text-white font-semibold truncate">${esc(cat)}</span><span class="${over ? 'text-rose-300' : 'text-muted'} font-bold shrink-0">${fmt(amt)} ₽${lim > 0 ? ` / ${fmt(lim)}` : ''}</span></div><div class="h-1.5 w-full rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full ${over ? 'bg-rose-400' : 'bg-pinkSoft'}" style="width:${pct}%"></div></div></div>`;
+            }).join('')}
+          </div>`;
+        }
+      }
+
+      const listBox = document.getElementById('historyList');
+      if (!listBox) return;
+      const filtered = monthTx.filter(t => {
+        if (state.historyFilter !== 'all' && t.type !== state.historyFilter) return false;
+        if (historySearch) {
+          const hay = `${t.title || ''} ${t.category || ''}`.toLowerCase();
+          if (!hay.includes(historySearch)) return false;
+        }
+        return true;
+      });
+      if (!filtered.length) {
+        listBox.innerHTML = '<div class="surface rounded-2xl p-4 text-xs text-center text-muted">Операций не найдено</div>';
+        return;
+      }
+      listBox.innerHTML = filtered.map(t => {
+        const isInc = t.type === 'income';
+        const color = isInc ? 'text-emerald-300' : (t.type === 'payment' ? 'text-sky-300' : 'text-pinkSoft');
+        return `<div class="surface rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-white truncate">${esc(t.title)}</div>
+            <div class="text-[10px] text-muted mt-0.5">${esc(t.date || '')}${t.category ? ` · ${esc(t.category)}` : ''}${t.fromEnvelope ? ' · из конверта' : ''}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-extrabold ${color}">${isInc ? '+' : '−'}${fmt(t.amount)} ₽</span>
+            <button onclick="openEditTransaction('${t.id}')" class="w-7 h-7 rounded-lg bg-bg border border-white/10 text-pinkLight text-[10px] flex items-center justify-center tap" title="Изменить">✎</button>
+            <button onclick="deleteTransaction('${t.id}')" class="w-7 h-7 rounded-lg bg-bg border border-white/10 text-muted hover:text-rose-300 text-[10px] flex items-center justify-center tap" title="Удалить">✕</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Перенос даты платежа
     function openRescheduleSheet(kind, paymentId, rowId = null) {
       rescheduleTarget = { kind, paymentId, rowId };
       const p = state.payments.find(x => x.id === paymentId);
-      const r = rowId ? p?.schedule?.find(x => x.id === rowId) : null;
-      document.getElementById('rsTitle').textContent = r ? `${p?.name || ''} (${r.note || fmtDateShort(r.dueDate)})` : (p?.name || '');
+      const r = rowId && p?.schedule ? p.schedule.find(x => x.id === rowId) : null;
+      document.getElementById('rsTitle').textContent = p ? `${p.name}${r?.note ? ' (' + r.note + ')' : ''}` : '';
       document.getElementById('rsDate').value = shiftIsoDate(getNovosibirskNowParts().isoDate, 1);
       openSheet('rescheduleSheet');
     }
@@ -3892,103 +3967,95 @@
 
     function saveReschedulePayment() {
       if (!rescheduleTarget) return;
-      const newDate = document.getElementById('rsDate')?.value;
-      if (!newDate) { showToast('Выбери дату', true); return; }
-      const p = state.payments.find(x => x.id === rescheduleTarget.paymentId);
+      const newDate = document.getElementById('rsDate').value;
+      if (!newDate) { showToast('Выбери новую дату', true); return; }
+      const { kind, paymentId, rowId } = rescheduleTarget;
+      const p = state.payments.find(x => x.id === paymentId);
       if (p) {
-        if (rescheduleTarget.kind === 'scheduleRow' && rescheduleTarget.rowId) {
-          const r = p.schedule?.find(x => x.id === rescheduleTarget.rowId);
+        if (kind === 'scheduleRow' && rowId && Array.isArray(p.schedule)) {
+          const r = p.schedule.find(x => x.id === rowId);
           if (r) r.dueDate = newDate;
-          const nextUnpaid = p.schedule?.find(x => !x.paid);
-          if (nextUnpaid) p.dueDate = nextUnpaid.dueDate;
         } else {
           p.dueDate = newDate;
         }
       }
       rescheduleTarget = null;
       saveState(); haptic('light'); closeSheet('rescheduleSheet'); renderAll();
-      if (document.getElementById('smartSalarySheet')?.classList.contains('open')) {
-        const prevAlloc = new Map();
-        smartSalary.plan.forEach(x => {
-          prevAlloc.set(`${x.kind}:${x.paymentId || x.subId || x.purchaseId || x.eventId || x.goalId || ''}:${x.rowId || ''}`, Number(x.alloc || 0));
-        });
+      if (document.getElementById('smartSalarySheet').classList.contains('open')) {
         smartSalary.plan = buildPlanItems();
-        smartSalary.plan.forEach(x => {
-          const key = `${x.kind}:${x.paymentId || x.subId || x.purchaseId || x.eventId || x.goalId || ''}:${x.rowId || ''}`;
-          if (prevAlloc.has(key)) x.alloc = prevAlloc.get(key);
-        });
-        renderSimpleEditablePlan();
+        autoFillDistributePlan(true);
       }
       showToast(`Перенесено на ${fmtDateShort(newDate)}`);
     }
 
+    // Настройки и резервное копирование
     function openSettingsSheet() {
-      if (!openedCategoriesFromTx) document.getElementById('backToTxBtn')?.classList.add('hidden');
-      renderUserCategoriesList();
+      setCatManageMode(catManageMode);
       openSheet('settingsSheet');
     }
 
     function toggleSettingsSection(id) {
       const el = document.getElementById(id);
-      const arrow = document.getElementById(`${id}Arrow`);
+      const arr = document.getElementById(id + 'Arrow');
       if (!el) return;
-      const hidden = el.classList.toggle('hidden');
-      if (arrow) arrow.textContent = hidden ? '›' : '⌄';
+      const isHidden = el.classList.contains('hidden');
+      el.classList.toggle('hidden', !isHidden);
+      if (arr) arr.textContent = isHidden ? '⌄' : '›';
+    }
+
+    function showSettingsStatus(msg) {
+      const box = document.getElementById('settingsStatusBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
     }
 
     function exportBackupFile() {
       try {
-        const json = JSON.stringify(state, null, 2);
-        const blob = new Blob([json], { type: 'application/json' });
+        state.lastBackupIso = new Date().toISOString();
+        saveState();
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = `budget-backup-${getNovosibirskNowParts().isoDate}.json`;
-        a.click();
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        state.lastBackupIso = new Date().toISOString();
-        saveState();
-        showToast('Резервная копия скачана');
+        showSettingsStatus('Резервная копия сохранена!');
+        renderHome();
       } catch {
-        showToast('Не удалось скачать файл', true);
+        copyBackupToClipboard();
       }
-    }
-
-    function copyTextFallback(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch {}
-      document.body.removeChild(ta);
     }
 
     function copyBackupToClipboard() {
       const json = JSON.stringify(state);
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(json).then(() => showToast('JSON скопирован')).catch(() => { copyTextFallback(json); showToast('JSON скопирован'); });
-      } else {
-        copyTextFallback(json);
-        showToast('JSON скопирован');
-      }
-      state.lastBackupIso = new Date().toISOString();
-      saveState();
+      const area = document.createElement('textarea');
+      area.value = json;
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); state.lastBackupIso = new Date().toISOString(); saveState(); showToast('JSON-код скопирован'); showSettingsStatus('JSON-код скопирован в буфер'); }
+      catch { showToast('Не удалось скопировать', true); }
+      document.body.removeChild(area);
     }
 
     function copyAISummaryToClipboard() {
-      const curMonthKey = currentRealMonthKey();
-      const lines = [
-        `Мой бюджет (${curMonthKey}, НСК)`,
+      const mk = activeMonthKey();
+      const summary = [
+        `Бюджет за ${MONTHS_FULL[state.activeMonth]} ${state.activeYear}`,
         `Баланс: ${fmt(state.balance)} ₽`,
         `Цели: ${state.goals.filter(g => g.kind !== 'weekly').map(g => `${g.title} ${fmt(g.saved)}/${fmt(g.target)}`).join(', ') || 'нет'}`,
-        `Конверты: ${state.goals.filter(g => g.kind === 'weekly').map(g => `${g.title} ост. ${fmt(envelopeWeek(g).left)}/${fmt(g.target)}`).join(', ') || 'нет'}`,
-        `Платежи: ${state.payments.map(p => `${p.name} ${fmt(Number(p.myPaid || 0) + Number(p.partnerPaid || 0))}/${fmt(p.total)}`).join(', ') || 'нет'}`
-      ];
-      const txt = lines.join('\n');
-      copyTextFallback(txt);
-      showToast('Сводка для AI скопирована');
+        `Платежи: ${state.payments.length} шт.`,
+        `Подписки: ${state.subscriptions.length} шт.`,
+        `Операций в этом месяце: ${state.transactions.filter(t => (t.monthKey || '').startsWith(mk)).length}`
+      ].join('\n');
+      const area = document.createElement('textarea');
+      area.value = summary;
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); showToast('Сводка для AI скопирована'); }
+      catch { showToast('Не удалось скопировать', true); }
+      document.body.removeChild(area);
     }
 
     function handleBackupFileSelect(e) {
@@ -3999,13 +4066,9 @@
         try {
           const parsed = JSON.parse(String(reader.result || ''));
           state = mergeStateWithDefaults(parsed);
-          saveState();
-          renderAll();
+          saveState(); renderAll(); showSettingsStatus('Данные восстановлены из файла!');
           showToast('Данные восстановлены');
-          closeSheet('settingsSheet');
-        } catch {
-          showToast('Неверный формат JSON', true);
-        }
+        } catch { showToast('Неверный формат файла', true); }
       };
       reader.readAsText(file);
     }
@@ -4016,77 +4079,70 @@
       try {
         const parsed = JSON.parse(raw);
         state = mergeStateWithDefaults(parsed);
-        saveState();
-        renderAll();
+        saveState(); renderAll(); showSettingsStatus('Данные успешно импортированы!');
         showToast('Данные восстановлены');
-        closeSheet('settingsSheet');
-      } catch {
-        showToast('Ошибка в JSON-коде', true);
-      }
+      } catch { showToast('Ошибка в JSON-коде', true); }
     }
 
     function loadDemoDataNow() {
-      requestDeleteConfirm(
-        'Загрузить тестовые данные?',
-        'Текущие данные будут заменены демонстрационным бюджетом.',
-        () => {
-          state = cloneObj(DEMO_STATE);
-          saveState();
-          renderAll();
-          closeSheet('settingsSheet');
-          showToast('Тестовые данные загружены');
-        }
-      );
+      state = mergeStateWithDefaults(cloneObj(DEMO_STATE));
+      saveState(); renderAll(); closeSheet('settingsSheet');
+      showToast('Загружены тестовые данные');
     }
 
     function resetDemoStateConfirm() {
-      requestDeleteConfirm(
-        'Очистить все данные?',
-        'Баланс станет 0 ₽, все операции, цели и платежи будут удалены.',
-        () => {
-          state = makeEmptyState();
-          saveState();
-          renderAll();
-          closeSheet('settingsSheet');
-          showToast('Данные очищены');
-        }
-      );
+      requestDeleteConfirm('Очистить все данные?', 'Весь бюджет, цели, платежи и история будут удалены.', () => {
+        state = makeEmptyState();
+        saveState(); renderAll(); closeSheet('settingsSheet');
+        showToast('Все данные очищены');
+      });
     }
 
     function switchTab(tab) {
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-      document.getElementById(`tab-${tab}`)?.classList.add('active');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      if (tab === 'calendar') renderCalendar();
-      if (tab === 'payments') { renderPayments(); renderSubscriptions(); renderPurchases(); renderPaymentsEvents(); }
-      if (tab === 'history') renderHistory();
-    }
-
-    function closeSheet(id) {
-      document.getElementById(id)?.classList.remove('open');
-      syncTelegramBackButton();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const sec = document.getElementById(`tab-${tab}`);
+      const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+      if (sec) sec.classList.add('active');
+      if (btn) btn.classList.add('active');
+      haptic('light');
     }
 
     function backdropClose(e, id) {
-      if (e.target?.id === id) closeSheet(id);
+      if (e.target && e.target.id === id) closeSheet(id);
+    }
+
+    function closeSheet(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('open');
+      syncTelegramBackButton();
+    }
+
+    function renderMonthLabels() {
+      const full = `${MONTHS_FULL[state.activeMonth]} ${state.activeYear}`;
+      const short = `${MONTHS_SHORT[state.activeMonth]} ${state.activeYear}`;
+      const h = document.getElementById('homeMonthLabel');
+      const c = document.getElementById('calMonthLabel');
+      const hi = document.getElementById('histMonthLabel');
+      if (h) h.textContent = full;
+      if (c) c.textContent = short;
+      if (hi) hi.textContent = short;
     }
 
     function renderAll() {
       normalizeState();
-      const monthFull = `${MONTHS_FULL[state.activeMonth]} ${state.activeYear}`;
-      const monthShort = `${MONTHS_SHORT[state.activeMonth]} ${state.activeYear}`;
-      const hml = document.getElementById('homeMonthLabel'); if (hml) hml.textContent = monthFull;
-      const cml = document.getElementById('calMonthLabel'); if (cml) cml.textContent = monthShort;
-      const himl = document.getElementById('histMonthLabel'); if (himl) himl.textContent = monthShort;
+      renderMonthLabels();
       renderHome();
       renderCalendar();
       renderPayments();
-      renderSubscriptions();
       renderPurchases();
+      renderSubscriptions();
       renderPaymentsEvents();
       renderHistory();
     }
 
+    // Инициализация
     renderAll();
     loadStateFromCloud();
   </script>
