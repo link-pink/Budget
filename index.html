@@ -2066,10 +2066,32 @@
             try {
               const parsed = JSON.parse(combined);
               if (parsed && typeof parsed === 'object') {
-                state = mergeStateWithDefaults(parsed);
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-                renderAll();
-                if (typeof onDone === 'function') onDone(true);
+                const localHasData = (state.transactions?.length || 0) > 0 || (state.payments?.length || 0) > 0 || (state.goals?.length || 0) > 0 || Number(state.balance || 0) !== 0;
+                const cloudHasData = (parsed.transactions?.length || 0) > 0 || (parsed.payments?.length || 0) > 0 || (parsed.goals?.length || 0) > 0 || Number(parsed.balance || 0) !== 0;
+
+                const applyCloud = () => {
+                  state = mergeStateWithDefaults(parsed);
+                  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+                  renderAll();
+                  if (typeof onDone === 'function') onDone(true);
+                };
+
+                // Не перезаписываем непустые локальные данные без подтверждения
+                if (localHasData && !cloudHasData) {
+                  if (typeof onDone === 'function') onDone(false);
+                  return;
+                }
+                if (localHasData && cloudHasData) {
+                  requestDeleteConfirm(
+                    'Найдена копия в облаке',
+                    'В Telegram CloudStorage есть более свежая версия бюджета. Заменить текущие локальные данные на облачную копию?',
+                    applyCloud
+                  );
+                  if (typeof onDone === 'function') onDone(false);
+                  return;
+                }
+
+                applyCloud();
                 return;
               }
             } catch {}
