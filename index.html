@@ -172,10 +172,7 @@
             </div>
             <span class="w-8 h-8 rounded-full bg-pinkSoft/15 text-pinkSoft flex items-center justify-center shrink-0 text-sm font-bold">→</span>
           </div>
-          <div id="mondayPayoutBanner" class="hidden pt-2 border-t border-white/10 text-xs font-bold text-emerald-200 flex items-center justify-between gap-2">
-            <span id="mondayPayoutText" class="truncate"></span>
-            <button type="button" onclick="event.stopPropagation(); receiveMondayPayout()" class="px-3 py-1 rounded-xl bg-emerald-400 text-[#141016] text-[11px] font-extrabold shrink-0 tap">Получено</button>
-          </div>
+          <div id="mondayPayoutList" class="hidden pt-2 border-t border-white/10 space-y-2"></div>
         </div>
 
         <div id="homeForecastBox" class="rounded-2xl bg-bg/55 border border-white/10 px-4 py-2.5 flex items-center justify-between gap-2 text-[11px]">
@@ -1301,24 +1298,41 @@
         .reduce((sum, s) => sum + Number(s.payout || 0), 0);
     }
 
-    function getPendingShiftPayoutGroup() {
-      const { todayIso, mondayIso, nextMondayIso } = getCurrentWeekInfo();
+    function getShiftPayoutDateIso(shiftDateIso) {
+      if (!shiftDateIso) return getCurrentWeekInfo().nextMondayIso;
+      const [y, m, d] = shiftDateIso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const dow = (dt.getUTCDay() + 6) % 7;
+      const shiftMonday = shiftIsoDate(shiftDateIso, -dow);
+      return shiftIsoDate(shiftMonday, 7);
+    }
+
+    function getPendingShiftPayoutGroups() {
+      const { todayIso } = getCurrentWeekInfo();
       const allPending = Object.entries(state.shifts || {})
         .filter(([, s]) => s && s.worked && s.payout > 0 && !s.received)
         .sort((a, b) => a[0].localeCompare(b[0]));
-      if (!allPending.length) return { entries: [], total: 0, payoutDateIso: nextMondayIso, payoutLabel: '' };
-      const prevWeekEntries = allPending.filter(([d]) => d < mondayIso);
-      const entries = prevWeekEntries.length > 0 ? prevWeekEntries : allPending;
-      const total = +entries.reduce((sum, [, s]) => sum + Number(s.payout || 0), 0).toFixed(2);
-      const payoutDateIso = prevWeekEntries.length > 0 ? mondayIso : nextMondayIso;
-      const payoutLabel = payoutDateIso === todayIso ? `${fmtDateShort(payoutDateIso)} (сегодня)` : fmtDateShort(payoutDateIso);
-      return { entries, total, payoutDateIso, payoutLabel };
+      const byDate = {};
+      allPending.forEach(([dateKey, s]) => {
+        const payIso = getShiftPayoutDateIso(dateKey);
+        if (!byDate[payIso]) byDate[payIso] = { payoutDateIso: payIso, entries: [], total: 0 };
+        byDate[payIso].entries.push([dateKey, s]);
+        byDate[payIso].total = +(byDate[payIso].total + Number(s.payout || 0)).toFixed(2);
+      });
+      return Object.values(byDate)
+        .sort((a, b) => a.payoutDateIso.localeCompare(b.payoutDateIso))
+        .map(g => ({
+          ...g,
+          isDue: g.payoutDateIso <= todayIso,
+          payoutLabel: g.payoutDateIso === todayIso ? `${fmtDateShort(g.payoutDateIso)} (сегодня)` : fmtDateShort(g.payoutDateIso)
+        }));
     }
 
-    function receiveMondayPayout() {
-      const group = getPendingShiftPayoutGroup();
+    function receiveShiftPayoutGroup(payoutDateIso) {
+      const groups = getPendingShiftPayoutGroups();
+      const group = groups.find(g => g.payoutDateIso === payoutDateIso);
+      if (!group || !group.entries.length) return;
       const pending = group.entries;
-      if (!pending.length) return;
       const total = group.total;
       const todayIso = getNovosibirskNowParts().isoDate;
       const txId = uid('tx');
@@ -1334,7 +1348,6 @@
       haptic('medium');
       showToast(`Зачислено: +${fmt(total)} ₽`);
       renderAll();
-      // Сразу открываем умное распределение зарплаты
       openSimpleDistributePlan(total);
     }
 
@@ -3521,23 +3534,35 @@
       const balEl = document.getElementById('homeBalance');
       if (balEl) balEl.textContent = fmt(state.balance);
 
-      const pendingGroup = getPendingShiftPayoutGroup();
+      const pendingGroups = getPendingShiftPayoutGroups();
+      const allPendingEntries = pendingGroups.reduce((s, g) => s + g.entries.length, 0);
+      const allPendingTotal = +pendingGroups.reduce((s, g) => s + g.total, 0).toFixed(2);
       const pendingText = document.getElementById('homePendingShiftsText');
       if (pendingText) {
-        if (pendingGroup.entries.length > 0) {
-          pendingText.textContent = `${fmt(pendingGroup.total)} ₽ (${pendingGroup.entries.length} смен.) · выплата ${pendingGroup.payoutLabel}`;
+        if (allPendingEntries > 0) {
+          pendingText.textContent = `${fmt(allPendingTotal)} ₽ (${allPendingEntries} смен.)`;
         } else {
           const unclosed = getUnclosedShifts().length;
           pendingText.textContent = unclosed > 0 ? `${unclosed} незакрытых смен` : 'Смен пока нет';
         }
       }
 
-      const mondayBanner = document.getElementById('mondayPayoutBanner');
-      const mondayText = document.getElementById('mondayPayoutText');
-      if (mondayBanner && mondayText) {
-        const showBanner = pendingGroup.entries.length > 0 && pendingGroup.payoutDateIso <= getNovosibirskNowParts().isoDate;
-        mondayBanner.classList.toggle('hidden', !showBanner);
-        if (showBanner) mondayText.textContent = `Выплата ${fmt(pendingGroup.total)} ₽ (${pendingGroup.entries.length} смен.)`;
+      const payoutListEl = document.getElementById('mondayPayoutList');
+      if (payoutListEl) {
+        if (pendingGroups.length > 0) {
+          payoutListEl.classList.remove('hidden');
+          payoutListEl.innerHTML = pendingGroups.map(g => `
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0 truncate ${g.isDue ? 'text-emerald-200 font-bold' : 'text-muted font-medium'}">
+                ${esc(g.payoutLabel)}: ${fmt(g.total)} ₽ (${g.entries.length} смен.)
+              </div>
+              ${g.isDue ? `<button type="button" onclick="event.stopPropagation(); receiveShiftPayoutGroup('${g.payoutDateIso}')" class="px-3 py-1 rounded-xl bg-emerald-400 text-[#141016] text-[11px] font-extrabold shrink-0 tap">Получено</button>` : ''}
+            </div>
+          `).join('');
+        } else {
+          payoutListEl.classList.add('hidden');
+          payoutListEl.innerHTML = '';
+        }
       }
 
       // Прогноз до конца месяца
@@ -3890,8 +3915,8 @@
       monthTx.forEach(t => {
         const a = Number(t.amount || 0);
         if (t.type === 'income') inc += a;
-        else if (t.type === 'expense') { exp += a; const c = t.category || 'Другое'; catTotals[c] = (catTotals[c] || 0) + a; }
-        else if (t.type === 'payment') { pay += a; }
+        else if (t.type === 'payment' && t.category === 'Долги') { pay += a; }
+        else if (t.type === 'expense' || t.type === 'payment') { exp += a; const c = t.category || 'Другое'; catTotals[c] = (catTotals[c] || 0) + a; }
       });
 
       const elInc = document.getElementById('statIncome');
@@ -3923,7 +3948,11 @@
       const listBox = document.getElementById('historyList');
       if (!listBox) return;
       const filtered = monthTx.filter(t => {
-        if (state.historyFilter !== 'all' && t.type !== state.historyFilter) return false;
+        if (state.historyFilter === 'payment') {
+          if (!(t.type === 'payment' && t.category === 'Долги')) return false;
+        } else if (state.historyFilter === 'expense') {
+          if (!(t.type === 'expense' || (t.type === 'payment' && t.category !== 'Долги'))) return false;
+        } else if (state.historyFilter !== 'all' && t.type !== state.historyFilter) return false;
         if (historySearch) {
           const hay = `${t.title || ''} ${t.category || ''}`.toLowerCase();
           if (!hay.includes(historySearch)) return false;
